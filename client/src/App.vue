@@ -357,7 +357,7 @@ export default {
 
   /* Status tints (badges, alerts) and their readable text */
   --success-bg: #d1fae5;  --success-text: #065f46;
-  --warning-bg: #fef08a;  --warning-text: #713f12;
+  --warning-bg: #fef08a;  --warning-text: #854d0e;
   --danger-bg: #fecaca;   --danger-text: #991b1b;
   --info-bg: #dbeafe;     --info-text: #1e40af;
   --indigo-bg: #e0e7ff;   --indigo-text: #3730a3;
@@ -878,7 +878,7 @@ body {
 }
 
 .stat-card.info .stat-value {
-  color: var(--color-primary-hover);
+  color: var(--info-text);
 }
 
 /* ---------- Cards ---------- */
