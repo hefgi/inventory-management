@@ -13,6 +13,7 @@ export default {
     demandForecast: '需要予測',
     restocking: '補充発注',
     reports: 'レポート',
+    auditLog: '監査ログ',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -566,5 +567,52 @@ export default {
     'cat-controllers-processors': { name: 'プロセッサー', description: 'マイクロコントローラーとデジタルシグナルプロセッサー。' },
     'cat-controllers-drivers': { name: 'ドライバーIC', description: 'モーター、PWM、LED用のドライバー集積回路。' },
     'cat-power-supplies': { name: '電源', description: 'AC-DCおよびDC-DC電源ユニットとモジュール。' }
+  },
+
+  // Audit Log
+  auditLog: {
+    title: '監査ログ',
+    description: 'システム上で行われたすべての変更を新しい順に表示します',
+    filters: {
+      entityType: '対象の種類',
+      action: '操作',
+      from: '開始日',
+      to: '終了日',
+      all: 'すべて',
+      reset: 'リセット'
+    },
+    columns: {
+      time: '日時',
+      actor: '実行者',
+      action: '操作',
+      entity: '対象',
+      summary: '概要',
+      details: '詳細'
+    },
+    actions: {
+      create: '作成',
+      toggle: '切り替え',
+      delete: '削除'
+    },
+    entities: {
+      task: 'タスク',
+      purchase_order: '発注書',
+      restock_order: '補充発注'
+    },
+    diff: {
+      field: '項目',
+      before: '変更前',
+      after: '変更後'
+    },
+    noChanges: '記録された項目の変更はありません',
+    empty: '条件に一致する監査ログはありません',
+    loading: '監査ログを読み込み中...',
+    loadError: '監査ログの読み込みに失敗しました: {message}',
+    pagination: {
+      showing: '{total}件中 {from}-{to}件を表示',
+      previous: '前へ',
+      next: '次へ',
+      perPage: '表示件数'
+    }
   }
 }

@@ -1,9 +1,11 @@
 from datetime import date, datetime, timedelta
 from uuid import uuid4
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Literal, Optional
+from typing import Any, List, Literal, Optional
 from pydantic import BaseModel, Field
+import audit
+from audit import audited
 from mock_data import categories, categories_by_id, inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -64,6 +66,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def bind_actor(request: Request, call_next):
+    """Expose the acting user to @audited endpoints for this request only."""
+    token = audit.current_actor.set(audit.actor_from_header(request.headers.get(audit.ACTOR_HEADER)))
+    try:
+        return await call_next(request)
+    finally:
+        audit.current_actor.reset(token)
 
 # Data models
 class InventoryItem(BaseModel):
@@ -212,6 +223,31 @@ class RestockOrder(BaseModel):
     expected_delivery: str
     status: str
 
+class AuditChange(BaseModel):
+    field: str
+    before: Any = None
+    after: Any = None
+
+class AuditEntry(BaseModel):
+    id: int
+    timestamp: datetime
+    actor: str
+    action: str
+    entity_type: str
+    entity_id: str
+    summary: str
+    changes: List[AuditChange]
+
+class AuditLogPage(BaseModel):
+    items: List[AuditEntry]
+    total: int
+    page: int
+    page_size: int
+    # Every known value, so the client can build filter dropdowns before any
+    # matching entry exists
+    entity_types: List[str]
+    actions: List[str]
+
 # Restocking orders placed from the Restocking tab. Kept in memory only, like the
 # rest of the demo data, so they reset when the server restarts.
 restock_orders: List[dict] = []
@@ -349,6 +385,8 @@ def get_purchase_order_by_backlog_item(backlog_item_id: str):
     return po
 
 @app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+@audited("purchase_order", "create",
+         summary=lambda _, po: f"Raised PO for backlog item {po['backlog_item_id']}: {po['quantity']} units from {po['supplier_name']}")
 def create_purchase_order(request: CreatePurchaseOrderRequest):
     """Raise a purchase order for a backlog item (one PO per backlog item)"""
     if not any(item["id"] == request.backlog_item_id for item in backlog_items):
@@ -381,6 +419,7 @@ def get_tasks():
     return list(reversed(tasks))
 
 @app.post("/api/tasks", response_model=Task, status_code=201)
+@audited("task", "create", summary=lambda _, task: f"Created task \"{task['title']}\"")
 def create_task(request: CreateTaskRequest):
     """Create a pending task"""
     title = request.title.strip()
@@ -396,13 +435,18 @@ def create_task(request: CreateTaskRequest):
     tasks.append(task)
     return task
 
+def lookup_task(task_id: str) -> Optional[dict]:
+    return next((t for t in tasks if t["id"] == task_id), None)
+
 def find_task(task_id: str) -> dict:
-    task = next((t for t in tasks if t["id"] == task_id), None)
+    task = lookup_task(task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     return task
 
 @app.patch("/api/tasks/{task_id}", response_model=Task)
+@audited("task", "toggle", id_param="task_id", lookup=lookup_task,
+         summary=lambda before, after: f"Marked task \"{after['title']}\" as {after['status']}")
 def toggle_task(task_id: str):
     """Toggle a task between pending and completed (the client sends no body)"""
     task = find_task(task_id)
@@ -410,6 +454,8 @@ def toggle_task(task_id: str):
     return task
 
 @app.delete("/api/tasks/{task_id}")
+@audited("task", "delete", id_param="task_id", lookup=lookup_task,
+         summary=lambda before, _: f"Deleted task \"{before['title']}\"")
 def delete_task(task_id: str):
     """Delete a task"""
     task = find_task(task_id)
@@ -422,6 +468,8 @@ def get_restock_orders():
     return list(reversed(restock_orders))
 
 @app.post("/api/restock-orders", response_model=RestockOrder, status_code=201)
+@audited("restock_order", "create",
+         summary=lambda _, o: f"Submitted restock order {o['order_number']}: {len(o['lines'])} item(s), ${o['total_value']:,.2f}")
 def create_restock_order(request: CreateRestockOrderRequest):
     """Submit a restocking order for items from the demand forecast.
 
@@ -576,6 +624,35 @@ def get_low_stock_alerts(
         "critical": sum(1 for a in alerts if a["severity"] == "critical"),
         "horizon_days": horizon_days,
         "alerts": alerts,
+    }
+
+@app.get("/api/audit-log", response_model=AuditLogPage)
+def get_audit_log(
+    entity_type: Optional[str] = None,
+    action: Optional[str] = None,
+    start: Optional[datetime] = None,
+    end: Optional[datetime] = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+):
+    """Audit entries, newest first. start/end are inclusive; naive values are UTC."""
+    start, end = audit.as_utc(start), audit.as_utc(end)
+    if start and end and start > end:
+        raise HTTPException(status_code=400, detail="start must not be after end")
+    matches = audit.query(
+        entity_type=entity_type if entity_type != 'all' else None,
+        action=action if action != 'all' else None,
+        start=start,
+        end=end,
+    )
+    offset = (page - 1) * page_size
+    return {
+        "items": matches[offset:offset + page_size],
+        "total": len(matches),
+        "page": page,
+        "page_size": page_size,
+        "entity_types": sorted(audit.known_entity_types),
+        "actions": sorted(audit.known_actions),
     }
 
 @app.get("/api/dashboard/summary")
