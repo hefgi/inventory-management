@@ -237,7 +237,7 @@ export default {
 
 .trend-card {
   --accent: var(--color-info);
-  --accent-tint: #dbeafe;
+  --accent-tint: var(--accent-tint-info);
   position: relative;
   min-width: 0;
   overflow: hidden;
@@ -264,9 +264,9 @@ export default {
   box-shadow: var(--shadow-md);
 }
 
-.increasing-card { --accent: var(--color-success); --accent-tint: #d1fae5; }
-.stable-card { --accent: var(--color-info); --accent-tint: #dbeafe; }
-.decreasing-card { --accent: var(--color-danger); --accent-tint: #fee2e2; }
+.increasing-card { --accent: var(--color-success); --accent-tint: var(--accent-tint-success); }
+.stable-card { --accent: var(--color-info); --accent-tint: var(--accent-tint-info); }
+.decreasing-card { --accent: var(--color-danger); --accent-tint: var(--accent-tint-danger); }
 
 .trend-header {
   display: flex;

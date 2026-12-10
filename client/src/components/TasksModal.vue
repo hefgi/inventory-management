@@ -456,24 +456,24 @@ label {
 .priority-badge.high,
 .status-badge.overdue {
   background: rgba(239, 68, 68, 0.12);
-  color: #991b1b;
+  color: var(--danger-text);
 }
 
 .priority-badge.medium,
 .status-badge.urgent {
   background: rgba(245, 158, 11, 0.14);
-  color: #92400e;
+  color: var(--warning-text);
 }
 
 .priority-badge.low,
 .status-badge.upcoming {
   background: rgba(59, 130, 246, 0.12);
-  color: #1e40af;
+  color: var(--info-text);
 }
 
 .status-badge.completed {
   background: rgba(16, 185, 129, 0.12);
-  color: #065f46;
+  color: var(--success-text);
 }
 
 .task-due-date {

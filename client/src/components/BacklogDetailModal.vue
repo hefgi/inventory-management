@@ -202,17 +202,17 @@ const formatDate = (dateString) => {
 
 .priority-badge.high {
   background: rgba(239, 68, 68, 0.12);
-  color: #991b1b;
+  color: var(--danger-text);
 }
 
 .priority-badge.medium {
   background: rgba(245, 158, 11, 0.14);
-  color: #92400e;
+  color: var(--warning-text);
 }
 
 .priority-badge.low {
   background: rgba(59, 130, 246, 0.12);
-  color: #1e40af;
+  color: var(--info-text);
 }
 
 .stock-summary,
