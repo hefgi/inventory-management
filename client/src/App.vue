@@ -111,6 +111,7 @@
             <span v-if="visibleCount > 0" :class="['bell-badge', { critical: visibleCritical > 0 }]" aria-hidden="true">{{ visibleCount }}</span>
           </button>
           <LanguageSwitcher />
+          <ThemeToggle />
           <ProfileMenu
             @show-profile-details="showProfileDetails = true"
             @show-tasks="showTasks = true"
@@ -154,6 +155,7 @@ import TasksModal from './components/TasksModal.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
 import LowStockAlertsPanel from './components/LowStockAlertsPanel.vue'
 import { useLowStockAlerts } from './composables/useLowStockAlerts'
+import ThemeToggle from './components/ThemeToggle.vue'
 
 export default {
   name: 'App',
@@ -163,7 +165,8 @@ export default {
     ProfileDetailsModal,
     TasksModal,
     LanguageSwitcher,
-    LowStockAlertsPanel
+    LowStockAlertsPanel,
+    ThemeToggle
   },
   setup() {
     const { currentUser } = useAuth()
@@ -315,6 +318,7 @@ export default {
 
 <style>
 :root {
+  color-scheme: light;
   /* Neutrals (slate) */
   --color-bg: #f8fafc;
   --color-surface: #ffffff;
@@ -341,6 +345,18 @@ export default {
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
 
+  /* Status tints (badges, alerts) and their readable text */
+  --success-bg: #d1fae5;  --success-text: #065f46;
+  --warning-bg: #fed7aa;  --warning-text: #92400e;
+  --danger-bg: #fecaca;   --danger-text: #991b1b;
+  --info-bg: #dbeafe;     --info-text: #1e40af;
+  --indigo-bg: #e0e7ff;   --indigo-text: #3730a3;
+  --danger-surface: #fef2f2; /* alert box background */
+  --danger-surface-border: #fecaca;
+  --accent-tint-success: #d1fae5;
+  --accent-tint-info: #dbeafe;
+  --accent-tint-danger: #fee2e2;
+
   /* Spacing scale (4px base) */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
@@ -358,6 +374,37 @@ export default {
   --sidebar-width-collapsed: 72px;
   --topbar-height: 60px;
   --content-max-width: 1440px;
+}
+
+/* Dark theme: overrides the tokens above; toggled via <html data-theme="dark"> (useTheme). */
+[data-theme="dark"] {
+  color-scheme: dark; /* native inputs, scrollbars follow */
+
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-muted: #273449;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-text-subtle: #64748b;
+
+  /* Darker than the page bg (#0f172a) so the sidebar still separates from content */
+  --sidebar-bg: #0b1220;
+
+  --success-bg: rgba(16, 185, 129, 0.15);  --success-text: #6ee7b7;
+  --warning-bg: rgba(245, 158, 11, 0.15);  --warning-text: #fcd34d;
+  --danger-bg: rgba(239, 68, 68, 0.15);    --danger-text: #fca5a5;
+  --info-bg: rgba(59, 130, 246, 0.15);     --info-text: #93c5fd;
+  --indigo-bg: rgba(99, 102, 241, 0.18);   --indigo-text: #a5b4fc;
+  --danger-surface: rgba(239, 68, 68, 0.1);
+  --danger-surface-border: rgba(239, 68, 68, 0.35);
+  --accent-tint-success: rgba(16, 185, 129, 0.15);
+  --accent-tint-info: rgba(59, 130, 246, 0.15);
+  --accent-tint-danger: rgba(239, 68, 68, 0.15);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -895,53 +942,53 @@ tbody tr:hover {
 }
 
 .badge.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .badge.warning {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
 .badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .badge.info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--info-bg);
+  color: var(--info-text);
 }
 
 .badge.increasing {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .badge.decreasing {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .badge.stable {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--indigo-bg);
+  color: var(--indigo-text);
 }
 
 .badge.high {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .badge.medium {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
 .badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--info-bg);
+  color: var(--info-text);
 }
 
 /* ---------- States ---------- */
@@ -953,9 +1000,9 @@ tbody tr:hover {
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--danger-surface);
+  border: 1px solid var(--danger-surface-border);
+  color: var(--danger-text);
   padding: var(--space-4);
   border-radius: var(--radius-md);
   margin: var(--space-4) 0;

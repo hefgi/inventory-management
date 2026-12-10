@@ -1,4 +1,9 @@
 export default {
+  // Theme
+  theme: {
+    toggle: 'Toggle dark mode'
+  },
+
   // Navigation
   nav: {
     overview: 'Overview',
