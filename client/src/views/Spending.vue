@@ -80,12 +80,7 @@
         <div class="chart-container">
           <div class="bar-chart">
             <div class="y-axis">
-              <span>{{ currencySymbol }}25K</span>
-              <span>{{ currencySymbol }}20K</span>
-              <span>{{ currencySymbol }}15K</span>
-              <span>{{ currencySymbol }}10K</span>
-              <span>{{ currencySymbol }}5K</span>
-              <span>{{ currencySymbol }}0</span>
+              <span v-for="tick in costScale.ticks" :key="tick">{{ formatCompactAmount(tick, currentCurrency) }}</span>
             </div>
             <div class="chart-area">
               <div v-for="month in monthlySpending" :key="month.month" class="bar-group">
@@ -93,13 +88,13 @@
                 <button
                   type="button"
                   class="stacked-bar"
-                  :aria-label="t('common.viewDetailsFor', { name: `${translateMonth(month.month)}, ${currencySymbol}${(month.procurement + month.operational + month.labor + month.overhead).toLocaleString()}` })"
+                  :aria-label="t('common.viewDetailsFor', { name: `${translateMonth(month.month)}, ${formatCurrency(monthTotal(month))}` })"
                   @click="showCostDetail(month)"
                 >
-                  <div class="bar-segment procurement" :style="{ height: getBarHeight(month.procurement) + '%' }" :title="`Procurement: ${currencySymbol}${month.procurement.toLocaleString()}`"></div>
-                  <div class="bar-segment operational" :style="{ height: getBarHeight(month.operational) + '%' }" :title="`Operational: ${currencySymbol}${month.operational.toLocaleString()}`"></div>
-                  <div class="bar-segment labor" :style="{ height: getBarHeight(month.labor) + '%' }" :title="`Labor: ${currencySymbol}${month.labor.toLocaleString()}`"></div>
-                  <div class="bar-segment overhead" :style="{ height: getBarHeight(month.overhead) + '%' }" :title="`Overhead: ${currencySymbol}${month.overhead.toLocaleString()}`"></div>
+                  <div class="bar-segment procurement" :style="{ height: getBarHeight(month.procurement) + '%' }" :title="`Procurement: ${formatCurrency(month.procurement)}`"></div>
+                  <div class="bar-segment operational" :style="{ height: getBarHeight(month.operational) + '%' }" :title="`Operational: ${formatCurrency(month.operational)}`"></div>
+                  <div class="bar-segment labor" :style="{ height: getBarHeight(month.labor) + '%' }" :title="`Labor: ${formatCurrency(month.labor)}`"></div>
+                  <div class="bar-segment overhead" :style="{ height: getBarHeight(month.overhead) + '%' }" :title="`Overhead: ${formatCurrency(month.overhead)}`"></div>
                 </button>
                 <span class="bar-label">{{ translateMonth(month.month) }}</span>
               </div>
@@ -187,7 +182,8 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
-import { formatCurrency as formatCurrencyUtil } from '../utils/currency'
+import { formatCurrency as formatCurrencyUtil, convertAmount, formatCompactAmount } from '../utils/currency'
+import { niceScale } from '../utils/chartScale'
 import CostDetailModal from '../components/CostDetailModal.vue'
 
 export default {
@@ -394,9 +390,18 @@ export default {
       return currentCurrency.value === 'JPY' ? '¥' : '$'
     })
 
+    const monthTotal = (m) => m.procurement + m.operational + m.labor + m.overhead
+
+    // Cost chart axis: sized to the largest monthly total instead of a fixed
+    // 25K (monthly costs are ~$1.4M). Computed in the display currency so yen
+    // ticks are round values too. 4 intervals to match the chart grid lines.
+    const costScale = computed(() => {
+      const largest = Math.max(0, ...monthlySpending.value.map(monthTotal))
+      return niceScale(convertAmount(largest, currentCurrency.value), 4)
+    })
+
     const getBarHeight = (value) => {
-      const maxValue = 25000
-      return (value / maxValue) * 100
+      return (convertAmount(value, currentCurrency.value) / costScale.value.max) * 100
     }
 
     const getRevenueBarHeight = (value) => {
@@ -487,6 +492,10 @@ export default {
       formatCurrency,
       currencySymbol,
       getBarHeight,
+      costScale,
+      monthTotal,
+      formatCompactAmount,
+      currentCurrency,
       getRevenueBarHeight,
       formatDate,
       formatDateShort,
