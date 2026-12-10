@@ -1,9 +1,9 @@
 export default {
-  // Navigation
   theme: {
     toggle: 'ダークモードを切り替え'
   },
 
+  // Navigation
   nav: {
     overview: '概要',
     inventory: '在庫',
