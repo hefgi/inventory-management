@@ -169,3 +169,17 @@ class TestLowStockAlerts:
         before = [dict(i) for i in items]
         client.get("/api/alerts/low-stock")
         assert items == before
+
+    def test_lead_time_comes_from_supplier(self, client, fake_data, monkeypatch):
+        """A forecast linked to a supplier uses the supplier's lead time, not a stored one."""
+        _, forecasts = fake_data
+        # PROJ-1 has 15 days of cover: a warning at 10 days lead time, critical at 21
+        forecast = forecasts[0]
+        del forecast["lead_time_days"]
+        forecast["supplier_id"] = "SUP-003"
+        supplier_lead = main.find_supplier("SUP-003")["lead_time_days"]
+        assert supplier_lead > 15
+
+        alert = alerts_by_sku(client.get("/api/alerts/low-stock"))["PROJ-1"]
+        assert alert["lead_time_days"] == supplier_lead
+        assert alert["severity"] == "critical"

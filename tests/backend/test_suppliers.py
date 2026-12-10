@@ -188,10 +188,17 @@ class TestPurchaseOrdersWithSupplier:
         {"quantity": 1, "unit_cost": 1, "expected_delivery_date": "2027-01-15"},
         # Free-text supplier but no date to fall back on
         {"supplier_name": "Acme", "quantity": 1, "unit_cost": 1},
-        # Blank after trimming
-        {"supplier_name": "   ", "quantity": 1, "unit_cost": 1, "expected_delivery_date": "2027-01-15"},
     ])
     def test_po_missing_supplier_or_date_rejected(self, client, payload):
+        """Without a supplier_id, supplier_name and the date are required fields."""
         response = client.post("/api/purchase-orders", json={"backlog_item_id": "1", **payload})
+        assert response.status_code == 422
+        assert purchase_orders == []
+
+    def test_po_blank_supplier_name_rejected(self, client):
+        response = client.post("/api/purchase-orders", json={
+            "backlog_item_id": "1", "supplier_name": "   ", "quantity": 1, "unit_cost": 1,
+            "expected_delivery_date": "2027-01-15",
+        })
         assert response.status_code == 400
         assert purchase_orders == []

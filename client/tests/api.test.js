@@ -62,3 +62,20 @@ describe('api query params', () => {
     expect(q.get('horizon_days')).toBe('30')
   })
 })
+
+describe('supplier api', () => {
+  beforeEach(() => {
+    axios.get.mockReset().mockResolvedValue({ data: [] })
+  })
+
+  it('lists suppliers', async () => {
+    await api.getSuppliers()
+    expect(new URL(axios.get.mock.calls.at(-1)[0], 'http://test').pathname).toMatch(/\/suppliers$/)
+  })
+
+  it('encodes the supplier id in the detail url', async () => {
+    axios.get.mockResolvedValue({ data: { id: 'SUP-002' } })
+    await expect(api.getSupplier('SUP/002')).resolves.toEqual({ id: 'SUP-002' })
+    expect(axios.get.mock.calls.at(-1)[0]).toMatch(/\/suppliers\/SUP%2F002$/)
+  })
+})
