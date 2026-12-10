@@ -30,6 +30,10 @@
               <path d="M3 8l9 5 9-5" />
               <path d="M12 13v8" />
             </template>
+            <template v-else-if="item.icon === 'tag'">
+              <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z" />
+              <circle cx="8" cy="8" r="1.25" />
+            </template>
             <template v-else-if="item.icon === 'clipboard'">
               <rect x="5" y="4" width="14" height="17" rx="2" />
               <path d="M9 4h6v3H9z" />
@@ -175,6 +179,7 @@ export default {
     const navItems = [
       { to: '/', labelKey: 'nav.overview', icon: 'grid' },
       { to: '/inventory', labelKey: 'nav.inventory', icon: 'box' },
+      { to: '/categories', labelKey: 'nav.categories', icon: 'tag' },
       { to: '/orders', labelKey: 'nav.orders', icon: 'clipboard' },
       { to: '/spending', labelKey: 'nav.finance', icon: 'dollar' },
       { to: '/demand', labelKey: 'nav.demandForecast', icon: 'trending' },

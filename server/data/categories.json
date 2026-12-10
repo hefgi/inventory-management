@@ -1,0 +1,13 @@
+[
+  {"id": "cat-circuit-boards", "name": "Circuit Boards", "description": "Assembled printed circuit boards, from single layer to multi layer.", "parent_id": null, "target_margin_pct": 32.0, "reorder_policy": "reorder_point"},
+  {"id": "cat-sensors", "name": "Sensors", "description": "Sensing modules plus the small mechanical parts shipped with sensor kits.", "parent_id": null, "target_margin_pct": 40.0, "reorder_policy": "reorder_point"},
+  {"id": "cat-sensors-environmental", "name": "Environmental Sensors", "description": "Temperature, humidity, pressure and light sensing modules.", "parent_id": "cat-sensors", "target_margin_pct": 42.0, "reorder_policy": "reorder_point"},
+  {"id": "cat-sensors-motion", "name": "Motion Sensors", "description": "Proximity, distance, acceleration and rotation sensing modules.", "parent_id": "cat-sensors", "target_margin_pct": 38.0, "reorder_policy": "min_max"},
+  {"id": "cat-actuators", "name": "Actuators", "description": "Motors that turn control signals into movement.", "parent_id": null, "target_margin_pct": 28.0, "reorder_policy": "min_max"},
+  {"id": "cat-actuators-servo", "name": "Servo Motors", "description": "Closed loop servo motors for precise angular positioning.", "parent_id": "cat-actuators", "target_margin_pct": 30.0, "reorder_policy": "min_max"},
+  {"id": "cat-actuators-stepper", "name": "Stepper Motors", "description": "NEMA frame stepper motors for open loop positioning.", "parent_id": "cat-actuators", "target_margin_pct": 26.0, "reorder_policy": "min_max"},
+  {"id": "cat-controllers", "name": "Controllers", "description": "Processors and driver ICs that run and drive the hardware.", "parent_id": null, "target_margin_pct": 45.0, "reorder_policy": "reorder_point"},
+  {"id": "cat-controllers-processors", "name": "Processors", "description": "Microcontrollers and digital signal processors.", "parent_id": "cat-controllers", "target_margin_pct": 48.0, "reorder_policy": "reorder_point"},
+  {"id": "cat-controllers-drivers", "name": "Driver ICs", "description": "Motor, PWM and LED driver integrated circuits.", "parent_id": "cat-controllers", "target_margin_pct": 40.0, "reorder_policy": "just_in_time"},
+  {"id": "cat-power-supplies", "name": "Power Supplies", "description": "AC-DC and DC-DC power supply units and modules.", "parent_id": null, "target_margin_pct": 25.0, "reorder_policy": "just_in_time"}
+]

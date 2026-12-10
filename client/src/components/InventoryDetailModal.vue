@@ -45,8 +45,25 @@
             <div class="info-grid">
               <div class="info-item">
                 <div class="info-label">Category</div>
-                <div class="info-value">{{ inventoryItem.category }}</div>
+                <div class="info-value">{{ categoryPath }}</div>
               </div>
+
+              <template v-if="itemCategory">
+                <div class="info-item">
+                  <div class="info-label">{{ t('categoriesPage.modal.targetMargin') }}</div>
+                  <div class="info-value">{{ itemCategory.target_margin_pct.toFixed(1) }}%</div>
+                </div>
+
+                <div class="info-item">
+                  <div class="info-label">{{ t('categoriesPage.modal.reorderPolicy') }}</div>
+                  <div class="info-value">{{ policyLabel(itemCategory.reorder_policy) }}</div>
+                </div>
+
+                <div class="info-item info-item-wide">
+                  <div class="info-label">{{ t('categoriesPage.modal.description') }}</div>
+                  <div class="info-value info-description">{{ categoryDescription(itemCategory) }}</div>
+                </div>
+              </template>
 
               <div class="info-item">
                 <div class="info-label">Location</div>
@@ -105,10 +122,17 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from '../composables/useI18n'
+import { useCategories } from '../composables/useCategories'
 
-const { currentCurrency, translateProductName, translateWarehouse } = useI18n()
+const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
+const { loadCategories, getCategoryById, categoryName, categoryDescription, policyLabel } = useCategories()
+
+// Cached after the first fetch; a failure just hides the extra category details
+onMounted(() => {
+  loadCategories().catch((err) => console.error('Failed to load categories:', err))
+})
 
 const currencySymbol = computed(() => {
   return currentCurrency.value === 'JPY' ? '¥' : '$'
@@ -126,6 +150,22 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['close'])
+
+// Category the item belongs to (may be a sub-category); null for items without category_id
+const itemCategory = computed(() => {
+  const id = props.inventoryItem?.category_id
+  return id ? getCategoryById(id) : null
+})
+
+// "Category > Subcategory" using translated names; falls back to the plain category field
+const categoryPath = computed(() => {
+  const cat = itemCategory.value
+  if (!cat) return props.inventoryItem?.category || '-'
+  const parent = cat.parent_id ? getCategoryById(cat.parent_id) : null
+  return parent
+    ? `${categoryName(parent)} > ${categoryName(cat)}`
+    : categoryName(cat)
+})
 
 const totalValue = computed(() => {
   if (!props.inventoryItem) return 0
@@ -339,6 +379,15 @@ const getSummaryCardClass = () => {
   font-weight: 600;
   color: var(--color-text);
   overflow-wrap: anywhere;
+}
+
+.info-item-wide {
+  grid-column: 1 / -1;
+}
+
+.info-value.info-description {
+  font-weight: 400;
+  color: var(--color-text-muted);
 }
 
 .info-value.total-value {
