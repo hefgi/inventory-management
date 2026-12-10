@@ -14,6 +14,7 @@ export default {
     demandForecast: 'Demand Forecast',
     restocking: 'Restocking',
     reports: 'Reports',
+    auditLog: 'Audit Log',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -513,5 +514,52 @@ export default {
     'cat-controllers-processors': { name: 'Processors', description: 'Microcontrollers and digital signal processors.' },
     'cat-controllers-drivers': { name: 'Driver ICs', description: 'Motor, PWM and LED driver integrated circuits.' },
     'cat-power-supplies': { name: 'Power Supplies', description: 'AC-DC and DC-DC power supply units and modules.' }
+  },
+
+  // Audit Log
+  auditLog: {
+    title: 'Audit Log',
+    description: 'Every change made through the system, newest first',
+    filters: {
+      entityType: 'Entity type',
+      action: 'Action',
+      from: 'From',
+      to: 'To',
+      all: 'All',
+      reset: 'Reset'
+    },
+    columns: {
+      time: 'Time',
+      actor: 'Actor',
+      action: 'Action',
+      entity: 'Entity',
+      summary: 'Summary',
+      details: 'Details'
+    },
+    actions: {
+      create: 'Create',
+      toggle: 'Toggle',
+      delete: 'Delete'
+    },
+    entities: {
+      task: 'Task',
+      purchase_order: 'Purchase order',
+      restock_order: 'Restock order'
+    },
+    diff: {
+      field: 'Field',
+      before: 'Before',
+      after: 'After'
+    },
+    noChanges: 'No field changes recorded',
+    empty: 'No audit entries match the current filters',
+    loading: 'Loading audit log...',
+    loadError: 'Failed to load audit log: {message}',
+    pagination: {
+      showing: 'Showing {from}-{to} of {total}',
+      previous: 'Previous',
+      next: 'Next',
+      perPage: 'Per page'
+    }
   }
 }
