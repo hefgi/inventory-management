@@ -47,17 +47,13 @@
         <div class="chart-container">
           <div class="bar-chart">
             <div class="y-axis">
-              <span>{{ currencySymbol }}{{ maxRevenueValue }}K</span>
-              <span>{{ currencySymbol }}{{ Math.round(maxRevenueValue * 0.75) }}K</span>
-              <span>{{ currencySymbol }}{{ Math.round(maxRevenueValue * 0.5) }}K</span>
-              <span>{{ currencySymbol }}{{ Math.round(maxRevenueValue * 0.25) }}K</span>
-              <span>{{ currencySymbol }}0</span>
+              <span v-for="tick in revenueScale.ticks" :key="tick">{{ formatCompactAmount(tick, currentCurrency) }}</span>
             </div>
             <div class="chart-area">
               <div v-for="month in monthlyRevenue" :key="month.month" class="bar-group-revenue">
                 <div class="revenue-bars">
-                  <div class="revenue-bar" :style="{ height: getRevenueBarHeight(month.revenue) + '%' }" :title="`Revenue: ${currencySymbol}${month.revenue.toLocaleString()}`"></div>
-                  <div class="cost-bar" :style="{ height: getRevenueBarHeight(month.costs) + '%' }" :title="`Costs: ${currencySymbol}${month.costs.toLocaleString()}`"></div>
+                  <div class="revenue-bar" :style="{ height: getRevenueBarHeight(month.revenue) + '%' }" :title="`${t('finance.revenueVsCosts.revenue')}: ${formatCurrency(month.revenue)}`"></div>
+                  <div class="cost-bar" :style="{ height: getRevenueBarHeight(month.costs) + '%' }" :title="`${t('finance.revenueVsCosts.costs')}: ${formatCurrency(month.costs)}`"></div>
                 </div>
                 <span class="bar-label">{{ translateMonth(month.month) }}</span>
               </div>
@@ -80,12 +76,7 @@
         <div class="chart-container">
           <div class="bar-chart">
             <div class="y-axis">
-              <span>{{ currencySymbol }}25K</span>
-              <span>{{ currencySymbol }}20K</span>
-              <span>{{ currencySymbol }}15K</span>
-              <span>{{ currencySymbol }}10K</span>
-              <span>{{ currencySymbol }}5K</span>
-              <span>{{ currencySymbol }}0</span>
+              <span v-for="tick in costScale.ticks" :key="tick">{{ formatCompactAmount(tick, currentCurrency) }}</span>
             </div>
             <div class="chart-area">
               <div v-for="month in monthlySpending" :key="month.month" class="bar-group">
@@ -93,13 +84,13 @@
                 <button
                   type="button"
                   class="stacked-bar"
-                  :aria-label="t('common.viewDetailsFor', { name: `${translateMonth(month.month)}, ${currencySymbol}${(month.procurement + month.operational + month.labor + month.overhead).toLocaleString()}` })"
+                  :aria-label="t('common.viewDetailsFor', { name: `${translateMonth(month.month)}, ${formatCurrency(monthTotal(month))}` })"
                   @click="showCostDetail(month)"
                 >
-                  <div class="bar-segment procurement" :style="{ height: getBarHeight(month.procurement) + '%' }" :title="`Procurement: ${currencySymbol}${month.procurement.toLocaleString()}`"></div>
-                  <div class="bar-segment operational" :style="{ height: getBarHeight(month.operational) + '%' }" :title="`Operational: ${currencySymbol}${month.operational.toLocaleString()}`"></div>
-                  <div class="bar-segment labor" :style="{ height: getBarHeight(month.labor) + '%' }" :title="`Labor: ${currencySymbol}${month.labor.toLocaleString()}`"></div>
-                  <div class="bar-segment overhead" :style="{ height: getBarHeight(month.overhead) + '%' }" :title="`Overhead: ${currencySymbol}${month.overhead.toLocaleString()}`"></div>
+                  <div class="bar-segment procurement" :style="{ height: getBarHeight(month.procurement) + '%' }" :title="`${t('finance.monthlyCostFlow.procurement')}: ${formatCurrency(month.procurement)}`"></div>
+                  <div class="bar-segment operational" :style="{ height: getBarHeight(month.operational) + '%' }" :title="`${t('finance.monthlyCostFlow.operational')}: ${formatCurrency(month.operational)}`"></div>
+                  <div class="bar-segment labor" :style="{ height: getBarHeight(month.labor) + '%' }" :title="`${t('finance.monthlyCostFlow.labor')}: ${formatCurrency(month.labor)}`"></div>
+                  <div class="bar-segment overhead" :style="{ height: getBarHeight(month.overhead) + '%' }" :title="`${t('finance.monthlyCostFlow.overhead')}: ${formatCurrency(month.overhead)}`"></div>
                 </button>
                 <span class="bar-label">{{ translateMonth(month.month) }}</span>
               </div>
@@ -118,7 +109,7 @@
             <div v-for="category in categorySpending" :key="category.category" class="category-item">
               <div class="category-info">
                 <div class="category-name">{{ translateCategory(category.category) }}</div>
-                <div class="category-amount">{{ currencySymbol }}{{ category.amount.toLocaleString() }}</div>
+                <div class="category-amount">{{ formatCurrency(category.amount) }}</div>
               </div>
               <div class="category-bar-container">
                 <div class="category-bar" :style="{ width: category.percentage + '%' }"></div>
@@ -161,11 +152,11 @@
                   @keydown.enter.prevent="handleTransactionClick(transaction)"
                   @keydown.space.prevent="handleTransactionClick(transaction)"
                 >
-                  <td class="transaction-id">{{ transaction.id.toString().padStart(3, '0') }}</td>
+                  <td class="transaction-id">{{ formatTransactionId(transaction.id) }}</td>
                   <td class="transaction-description">{{ transaction.description }}</td>
                   <td class="transaction-vendor">{{ transaction.vendor }}</td>
                   <td class="transaction-date">{{ formatDateShort(transaction.date) }}</td>
-                  <td class="transaction-amount text-right">{{ currencySymbol }}{{ transaction.amount.toLocaleString() }}</td>
+                  <td class="transaction-amount text-right">{{ formatCurrency(transaction.amount) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -179,6 +170,12 @@
       :cost-data="selectedCostData"
       @close="showCostModal = false"
     />
+
+    <TransactionDetailModal
+      :is-open="showTransactionModal"
+      :transaction="selectedTransaction"
+      @close="showTransactionModal = false"
+    />
   </div>
 </template>
 
@@ -187,13 +184,17 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
-import { formatCurrency as formatCurrencyUtil } from '../utils/currency'
+import { formatCurrency as formatCurrencyUtil, convertAmount, formatCompactAmount } from '../utils/currency'
+import { niceScale } from '../utils/chartScale'
+import { formatTransactionId } from '../utils/transactions'
 import CostDetailModal from '../components/CostDetailModal.vue'
+import TransactionDetailModal from '../components/TransactionDetailModal.vue'
 
 export default {
   name: 'Spending',
   components: {
-    CostDetailModal
+    CostDetailModal,
+    TransactionDetailModal
   },
   setup() {
     const { t, currentCurrency } = useI18n()
@@ -208,6 +209,8 @@ export default {
     // Modal state
     const showCostModal = ref(false)
     const selectedCostData = ref(null)
+    const showTransactionModal = ref(false)
+    const selectedTransaction = ref(null)
 
     // Use shared filters
     const { selectedPeriod, getCurrentFilters } = useFilters()
@@ -350,12 +353,11 @@ export default {
       return revenueByMonth
     })
 
-    // Max value for chart scaling
-    const maxRevenueValue = computed(() => {
-      const maxRevenue = Math.max(...monthlyRevenue.value.map(m => m.revenue))
-      const maxCost = Math.max(...monthlyRevenue.value.map(m => m.costs))
-      const max = Math.max(maxRevenue, maxCost)
-      return Math.ceil(max / 1000) // Return in K
+    // Revenue vs costs axis: same approach as the cost chart below (round
+    // ticks in the display currency, so yen values are converted, not relabelled)
+    const revenueScale = computed(() => {
+      const largest = Math.max(0, ...monthlyRevenue.value.flatMap(m => [m.revenue, m.costs]))
+      return niceScale(convertAmount(largest, currentCurrency.value), 4)
     })
 
     const loadData = async () => {
@@ -390,18 +392,22 @@ export default {
       return formatCurrencyUtil(value, currentCurrency.value)
     }
 
-    const currencySymbol = computed(() => {
-      return currentCurrency.value === 'JPY' ? '¥' : '$'
+    const monthTotal = (m) => m.procurement + m.operational + m.labor + m.overhead
+
+    // Cost chart axis: sized to the largest monthly total instead of a fixed
+    // 25K (monthly costs are ~$1.4M). Computed in the display currency so yen
+    // ticks are round values too. 4 intervals to match the chart grid lines.
+    const costScale = computed(() => {
+      const largest = Math.max(0, ...monthlySpending.value.map(monthTotal))
+      return niceScale(convertAmount(largest, currentCurrency.value), 4)
     })
 
     const getBarHeight = (value) => {
-      const maxValue = 25000
-      return (value / maxValue) * 100
+      return (convertAmount(value, currentCurrency.value) / costScale.value.max) * 100
     }
 
     const getRevenueBarHeight = (value) => {
-      const maxValue = maxRevenueValue.value * 1000
-      return (value / maxValue) * 100
+      return (convertAmount(value, currentCurrency.value) / revenueScale.value.max) * 100
     }
 
     const formatDate = (dateString) => {
@@ -458,9 +464,10 @@ export default {
       return spendingCategoryMap[category] || productCategoryMap[category] || category
     }
 
+    // Opens the transaction dialog (BaseModal returns focus to the row on close)
     const handleTransactionClick = (transaction) => {
-      console.log('Transaction clicked:', transaction)
-      alert(`Transaction Details:\n\nID: ${transaction.id}\nDescription: ${transaction.description}\nVendor: ${transaction.vendor}\nDate: ${formatDateShort(transaction.date)}\nAmount: $${transaction.amount.toLocaleString()}`)
+      selectedTransaction.value = transaction
+      showTransactionModal.value = true
     }
 
     const showCostDetail = (monthData) => {
@@ -483,10 +490,14 @@ export default {
       netProfit,
       profitMargin,
       monthlyRevenue,
-      maxRevenueValue,
+      revenueScale,
+      formatTransactionId,
       formatCurrency,
-      currencySymbol,
       getBarHeight,
+      costScale,
+      monthTotal,
+      formatCompactAmount,
+      currentCurrency,
       getRevenueBarHeight,
       formatDate,
       formatDateShort,
@@ -496,6 +507,8 @@ export default {
       showCostModal,
       selectedCostData,
       showCostDetail,
+      showTransactionModal,
+      selectedTransaction,
       Math
     }
   }

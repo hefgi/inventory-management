@@ -243,7 +243,10 @@ export default {
       description: '説明',
       vendor: 'ベンダー',
       date: '日付',
-      amount: '金額'
+      amount: '金額',
+      category: 'カテゴリ',
+      type: '種類',
+      detailTitle: '取引の詳細'
     }
   },
 

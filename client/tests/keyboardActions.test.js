@@ -34,7 +34,7 @@ import Inventory from '../src/views/Inventory.vue'
 import Spending from '../src/views/Spending.vue'
 
 const mountView = async (view, modal) => {
-  const wrapper = mount(view, { global: { stubs: { [modal]: true } } })
+  const wrapper = mount(view, { global: { stubs: { [modal]: true, TransactionDetailModal: true } } })
   await flushPromises()
   return wrapper
 }
@@ -82,11 +82,9 @@ describe('keyboard access to clickable rows and bars', () => {
     expect(row.attributes('tabindex')).toBe('0')
     expect(row.attributes('aria-label')).toContain('Sensor restock')
 
-    // Transactions show their details in a native alert
-    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {})
-    vi.spyOn(console, 'log').mockImplementation(() => {})
     await row.trigger('keydown', { key: 'Enter' })
-    expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('Sensor restock'))
-    vi.restoreAllMocks()
+    const modal = wrapper.findComponent({ name: 'TransactionDetailModal' })
+    expect(modal.props('isOpen')).toBe(true)
+    expect(modal.props('transaction').description).toBe('Sensor restock')
   })
 })
