@@ -179,6 +179,16 @@ export const api = {
     return response.data
   },
 
+  async getSuppliers() {
+    const response = await axios.get(`${API_BASE_URL}/suppliers`)
+    return response.data
+  },
+
+  async getSupplier(id) {
+    const response = await axios.get(`${API_BASE_URL}/suppliers/${encodeURIComponent(id)}`)
+    return response.data
+  },
+
   async getWarehouseStock(warehouse, category = 'all') {
     const params = new URLSearchParams({ warehouse: warehouse })
     if (category !== 'all') {

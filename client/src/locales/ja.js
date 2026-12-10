@@ -12,6 +12,7 @@ export default {
     finance: '財務',
     demandForecast: '需要予測',
     restocking: '補充発注',
+    suppliers: 'サプライヤー',
     reports: 'レポート',
     auditLog: '監査ログ',
     companyName: '触媒コンポーネンツ',
@@ -103,6 +104,7 @@ export default {
       quantity: '数量',
       quantityOnHand: '手持在庫数',
       reorderPoint: '再注文点',
+      supplier: 'サプライヤー',
       unitCost: '単価',
       unitPrice: '単価',
       totalValue: '総価値',
@@ -140,7 +142,8 @@ export default {
       recommendedQty: '推奨数量',
       unitCost: '単価',
       lineTotal: '明細合計',
-      leadTime: 'リードタイム(日)'
+      leadTime: 'リードタイム(日)',
+      supplier: 'サプライヤー'
     }
   },
 
@@ -387,6 +390,69 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // サプライヤー
+  suppliers: {
+    title: 'サプライヤー',
+    description: 'サプライヤーの実績、リードタイム、取扱品目を確認します',
+    loadError: 'サプライヤーの読み込みに失敗しました',
+    detailLoadError: 'サプライヤー情報の読み込みに失敗しました',
+    listTitle: 'サプライヤー一覧',
+    stats: {
+      count: 'サプライヤー数',
+      avgOnTime: '平均納期遵守率',
+      avgLeadTime: '平均リードタイム',
+      underReview: '審査中'
+    },
+    table: {
+      name: 'サプライヤー',
+      categories: 'カテゴリー',
+      items: '品目数',
+      leadTime: 'リードタイム（日）',
+      onTimeRate: '納期遵守率',
+      reliability: '信頼性',
+      status: 'ステータス'
+    },
+    reliability: { high: '高', medium: '中', low: '低' },
+    status: { active: '取引中', under_review: '審査中' },
+    noSuppliers: 'サプライヤーが見つかりません',
+    detail: {
+      title: 'サプライヤー詳細',
+      contact: '連絡先',
+      contactName: '担当者',
+      email: 'メール',
+      phone: '電話',
+      location: '所在地',
+      leadTime: 'リードタイム',
+      days: '{count}日',
+      onTimeRate: '納期遵守率',
+      onTimeSummary: '過去12か月の納品 {total} 件中 {onTime} 件が納期どおり',
+      reliability: '信頼性',
+      status: 'ステータス',
+      stockValue: '在庫金額',
+      lowStockCount: '在庫僅少の品目数',
+      suppliedItems: '取扱品目',
+      noItems: 'このサプライヤーから仕入れている在庫品目はありません。',
+      sku: 'SKU',
+      itemName: '品名',
+      warehouse: '倉庫',
+      onHand: '現在庫数',
+      reorderPoint: '発注点',
+      lowStock: '在庫僅少'
+    },
+    leadTimeDays: '{name}（リードタイム{count}日）',
+    viewSupplier: 'サプライヤーを表示'
+  },
+
+  // 発注書モーダル
+  purchaseOrder: {
+    supplier: 'サプライヤー',
+    supplierName: 'サプライヤー名',
+    supplierLeadTime: 'リードタイム: {count}日。納品予定日の初期値は本日にリードタイムを加えた日です。',
+    suggestedSupplier: '推奨サプライヤー',
+    customSupplierHint: '推奨サプライヤー（{name}）と異なります。この名前で発注されます。',
+    expectedDelivery: '納品予定日'
   },
 
   // Common

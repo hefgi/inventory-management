@@ -13,6 +13,7 @@ export default {
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     restocking: 'Restocking',
+    suppliers: 'Suppliers',
     reports: 'Reports',
     auditLog: 'Audit Log',
     companyName: 'Catalyst Components',
@@ -104,6 +105,7 @@ export default {
       quantity: 'Quantity',
       quantityOnHand: 'Quantity on Hand',
       reorderPoint: 'Reorder Point',
+      supplier: 'Supplier',
       unitCost: 'Unit Cost',
       unitPrice: 'Unit Price',
       totalValue: 'Total Value',
@@ -141,7 +143,8 @@ export default {
       recommendedQty: 'Recommended Qty',
       unitCost: 'Unit Cost',
       lineTotal: 'Line Total',
-      leadTime: 'Lead Time (days)'
+      leadTime: 'Lead Time (days)',
+      supplier: 'Supplier'
     }
   },
 
@@ -388,6 +391,69 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Suppliers
+  suppliers: {
+    title: 'Suppliers',
+    description: 'Supplier performance, lead times and the items each one supplies',
+    loadError: 'Failed to load suppliers',
+    detailLoadError: 'Failed to load supplier',
+    listTitle: 'All Suppliers',
+    stats: {
+      count: 'Suppliers',
+      avgOnTime: 'Avg. On-Time Rate',
+      avgLeadTime: 'Avg. Lead Time',
+      underReview: 'Under Review'
+    },
+    table: {
+      name: 'Supplier',
+      categories: 'Categories',
+      items: 'Items',
+      leadTime: 'Lead Time (days)',
+      onTimeRate: 'On-Time Rate',
+      reliability: 'Reliability',
+      status: 'Status'
+    },
+    reliability: { high: 'High', medium: 'Medium', low: 'Low' },
+    status: { active: 'Active', under_review: 'Under Review' },
+    noSuppliers: 'No suppliers found',
+    detail: {
+      title: 'Supplier Details',
+      contact: 'Contact',
+      contactName: 'Contact Name',
+      email: 'Email',
+      phone: 'Phone',
+      location: 'Location',
+      leadTime: 'Lead Time',
+      days: '{count} days',
+      onTimeRate: 'On-Time Rate',
+      onTimeSummary: '{onTime} of {total} deliveries on time, last 12 months',
+      reliability: 'Reliability',
+      status: 'Status',
+      stockValue: 'Stock Value',
+      lowStockCount: 'Low Stock Items',
+      suppliedItems: 'Supplied Items',
+      noItems: 'This supplier does not supply any stocked inventory items.',
+      sku: 'SKU',
+      itemName: 'Item Name',
+      warehouse: 'Warehouse',
+      onHand: 'On Hand',
+      reorderPoint: 'Reorder Point',
+      lowStock: 'Low Stock'
+    },
+    leadTimeDays: '{name}, {count} days lead time',
+    viewSupplier: 'View supplier'
+  },
+
+  // Purchase order modal
+  purchaseOrder: {
+    supplier: 'Supplier',
+    supplierName: 'Supplier name',
+    supplierLeadTime: 'Lead time: {count} days. Expected delivery defaults to today plus lead time.',
+    suggestedSupplier: 'Suggested supplier',
+    customSupplierHint: 'Different from the suggested supplier ({name}); the order will use this name.',
+    expectedDelivery: 'Expected delivery date'
   },
 
   // Common
