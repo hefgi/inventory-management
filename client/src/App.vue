@@ -818,6 +818,18 @@ body {
 
   .topbar {
     padding: 0 var(--space-4);
+    gap: var(--space-2);
+  }
+
+  /* Four controls at the desktop gap left the page title about 85px at 375px,
+     so "Restocking" and "Demand Forecast" were cut off */
+  .topbar-left,
+  .topbar-right {
+    gap: var(--space-2);
+  }
+
+  .topbar-title {
+    font-size: var(--text-base);
   }
 
   .page {
