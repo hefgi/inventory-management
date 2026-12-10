@@ -1,9 +1,10 @@
 <template>
-  <div class="profile-menu">
+  <div class="profile-menu" @focusout="handleFocusOut" @keydown.esc="closeAndRefocus">
     <button
+      ref="profileButton"
       class="profile-button"
+      :aria-expanded="isDropdownOpen"
       @click="toggleDropdown"
-      @blur="handleBlur"
     >
       <div class="avatar">
         {{ getInitials(currentUser.name) }}
@@ -36,7 +37,7 @@
 
       <button
         class="dropdown-item"
-        @mousedown.prevent="showProfileDetails"
+        @click="showProfileDetails"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <path d="M9 9C10.6569 9 12 7.65685 12 6C12 4.34315 10.6569 3 9 3C7.34315 3 6 4.34315 6 6C6 7.65685 7.34315 9 9 9Z" stroke="currentColor" stroke-width="1.5"/>
@@ -47,7 +48,7 @@
 
       <button
         class="dropdown-item"
-        @mousedown.prevent="showTasks"
+        @click="showTasks"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <path d="M15 3H3C2.44772 3 2 3.44772 2 4V14C2 14.5523 2.44772 15 3 15H15C15.5523 15 16 14.5523 16 14V4C16 3.44772 15.5523 3 15 3Z" stroke="currentColor" stroke-width="1.5"/>
@@ -61,7 +62,7 @@
 
       <button
         class="dropdown-item logout"
-        @mousedown.prevent="handleLogout"
+        @click="handleLogout"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <path d="M7 15H4C3.44772 15 3 14.5523 3 14V4C3 3.44772 3.44772 3 4 3H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -92,20 +93,35 @@ const toggleDropdown = () => {
   isDropdownOpen.value = !isDropdownOpen.value
 }
 
-const handleBlur = () => {
-  // Delay to allow mousedown events on dropdown items to fire first
-  setTimeout(() => {
+const profileButton = ref(null)
+
+// Close only when focus leaves the whole menu, so keyboard users can Tab from
+// the button into the items. relatedTarget is null when a click does not move
+// focus (Safari does not focus buttons on click), so that case waits briefly
+// to let the item's click handler run first.
+const handleFocusOut = (e) => {
+  if (e.currentTarget.contains(e.relatedTarget)) return
+  if (e.relatedTarget) {
     isDropdownOpen.value = false
-  }, 200)
+  } else {
+    setTimeout(() => { isDropdownOpen.value = false }, 200)
+  }
 }
 
-const showProfileDetails = () => {
+const closeAndRefocus = () => {
   isDropdownOpen.value = false
+  profileButton.value?.focus()
+}
+
+// Focus the profile button before opening a dialog: the item that was clicked
+// disappears with the menu, so the dialog returns focus to the button instead.
+const showProfileDetails = () => {
+  closeAndRefocus()
   emit('show-profile-details')
 }
 
 const showTasks = () => {
-  isDropdownOpen.value = false
+  closeAndRefocus()
   emit('show-tasks')
 }
 
