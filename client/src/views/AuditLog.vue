@@ -391,11 +391,11 @@ const formatValue = (v) => (isComplex(v) ? JSON.stringify(v, null, 2) : String(v
 }
 
 .diff-before {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--accent-tint-danger);
 }
 
 .diff-after {
-  background: rgba(16, 185, 129, 0.1);
+  background: var(--accent-tint-success);
 }
 
 .diff-table pre {
