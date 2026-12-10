@@ -594,7 +594,9 @@ export default {
     })
 
     const getCircleSegment = (value) => {
-      return totalOrders.value > 0 ? (value / totalOrders.value) * 440 : 0
+      // Scale to the donut's real circumference (r=65, about 408). Using 440 made
+      // the segments overrun the circle and the last one overlap the first.
+      return totalOrders.value > 0 ? (value / totalOrders.value) * 2 * Math.PI * 65 : 0
     }
 
     const getStockBadge = (level) => {
