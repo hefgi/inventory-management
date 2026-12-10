@@ -319,35 +319,45 @@ export default {
 <style>
 :root {
   color-scheme: light;
-  /* Neutrals (slate) */
-  --color-bg: #f8fafc;
+  /* Neutrals (navy-tinted). Muted text keeps >= 4.5:1 on surface, bg and surface-muted. */
+  --color-bg: #f4f6fa;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
-  --color-text: #0f172a;
-  --color-text-muted: #64748b;
-  --color-text-subtle: #94a3b8;
+  --color-surface-muted: #e9edf4;
+  --color-border: #dce2ec;
+  --color-border-strong: #c1cbdb;
+  --color-text: #0b1f3a;
+  --color-text-muted: #4d5b73;
+  --color-text-subtle: #637089;
 
-  /* Sidebar */
-  --sidebar-bg: #0f172a;
-  --sidebar-text: #cbd5e1;
-  --sidebar-text-muted: #64748b;
-  --sidebar-hover: rgba(255, 255, 255, 0.06);
-  --sidebar-active-bg: rgba(59, 130, 246, 0.16);
+  /* Sidebar: brand navy in both modes */
+  --sidebar-bg: #0b1f3a;
+  --sidebar-text: #c9d4e5;
+  --sidebar-text-muted: #8b9bb5;
+  --sidebar-hover: rgba(255, 255, 255, 0.07);
+  --sidebar-active-bg: rgba(249, 115, 22, 0.18);
   --sidebar-active-text: #ffffff;
 
-  /* Accent + status */
-  --color-primary: #3b82f6;
-  --color-primary-hover: #2563eb;
+  /* Brand. --color-primary is a deep orange so white text on it and the focus ring
+     both pass WCAG AA (5.2:1 on white). --color-accent is the bright brand orange,
+     used only for decorative fills that carry navy text (brand mark, nav marker). */
+  --color-primary: #c2410c;
+  --color-primary-hover: #9a3412;
+  --color-on-primary: #ffffff;
+  --color-accent: #f97316;
+  --color-on-accent: #0b1f3a;
+  --focus-ring: rgba(194, 65, 12, 0.25);
+  --overlay-bg: rgba(11, 31, 58, 0.45);
+
+  /* Status. Warning is yellow (not amber) so it stays distinct from the orange brand. */
   --color-success: #10b981;
   --color-info: #3b82f6;
-  --color-warning: #f59e0b;
+  --color-warning: #eab308;
   --color-danger: #ef4444;
+  --color-chart-violet: #8b5cf6; /* extra categorical series (operational costs) */
 
   /* Status tints (badges, alerts) and their readable text */
   --success-bg: #d1fae5;  --success-text: #065f46;
-  --warning-bg: #fed7aa;  --warning-text: #92400e;
+  --warning-bg: #fef08a;  --warning-text: #713f12;
   --danger-bg: #fecaca;   --danger-text: #991b1b;
   --info-bg: #dbeafe;     --info-text: #1e40af;
   --indigo-bg: #e0e7ff;   --indigo-text: #3730a3;
@@ -355,7 +365,9 @@ export default {
   --danger-surface-border: #fecaca;
   --accent-tint-success: #d1fae5;
   --accent-tint-info: #dbeafe;
+  --accent-tint-warning: #fef9c3;
   --accent-tint-danger: #fee2e2;
+  --accent-tint-primary: #ffedd5;
 
   /* Spacing scale (4px base) */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
@@ -363,8 +375,8 @@ export default {
 
   /* Radius, shadow, type */
   --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.06);
+  --shadow-md: 0 4px 12px rgba(11, 31, 58, 0.1);
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-xs: 12px; --text-sm: 13px; --text-base: 14px;
   --text-lg: 16px; --text-xl: 20px; --text-2xl: 24px;
@@ -380,20 +392,28 @@ export default {
 [data-theme="dark"] {
   color-scheme: dark; /* native inputs, scrollbars follow */
 
-  --color-bg: #0f172a;
-  --color-surface: #1e293b;
-  --color-surface-muted: #273449;
-  --color-border: #334155;
-  --color-border-strong: #475569;
-  --color-text: #e2e8f0;
-  --color-text-muted: #94a3b8;
-  --color-text-subtle: #64748b;
+  /* Deep navy surfaces */
+  --color-bg: #0a1628;
+  --color-surface: #112240;
+  --color-surface-muted: #18294a;
+  --color-border: #223a63;
+  --color-border-strong: #2f4b7a;
+  --color-text: #e6edf7;
+  --color-text-muted: #9fb0cc;
+  --color-text-subtle: #7d8fae;
 
-  /* Darker than the page bg (#0f172a) so the sidebar still separates from content */
-  --sidebar-bg: #0b1220;
+  /* Darker than the page bg so the sidebar still separates from content */
+  --sidebar-bg: #07101f;
+
+  /* Lighter orange on dark: navy text on it is 8:1, and it reads as link text (7:1). */
+  --color-primary: #fb923c;
+  --color-primary-hover: #fdba74;
+  --color-on-primary: #0a1628;
+  --focus-ring: rgba(251, 146, 60, 0.3);
+  --overlay-bg: rgba(3, 8, 18, 0.6);
 
   --success-bg: rgba(16, 185, 129, 0.15);  --success-text: #6ee7b7;
-  --warning-bg: rgba(245, 158, 11, 0.15);  --warning-text: #fcd34d;
+  --warning-bg: rgba(234, 179, 8, 0.16);   --warning-text: #fde047;
   --danger-bg: rgba(239, 68, 68, 0.15);    --danger-text: #fca5a5;
   --info-bg: rgba(59, 130, 246, 0.15);     --info-text: #93c5fd;
   --indigo-bg: rgba(99, 102, 241, 0.18);   --indigo-text: #a5b4fc;
@@ -401,7 +421,9 @@ export default {
   --danger-surface-border: rgba(239, 68, 68, 0.35);
   --accent-tint-success: rgba(16, 185, 129, 0.15);
   --accent-tint-info: rgba(59, 130, 246, 0.15);
+  --accent-tint-warning: rgba(234, 179, 8, 0.15);
   --accent-tint-danger: rgba(239, 68, 68, 0.15);
+  --accent-tint-primary: rgba(251, 146, 60, 0.15);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
@@ -463,8 +485,8 @@ body {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -546,7 +568,7 @@ body {
   bottom: 8px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--color-primary);
+  background: var(--color-accent);
 }
 
 .nav-icon {
@@ -765,7 +787,7 @@ body {
     position: fixed;
     inset: 0;
     z-index: 1050;
-    background: rgba(15, 23, 42, 0.4);
+    background: var(--overlay-bg);
   }
 
   .collapse-toggle {
@@ -844,15 +866,15 @@ body {
 }
 
 .stat-card.warning .stat-value {
-  color: #ea580c;
+  color: var(--warning-text);
 }
 
 .stat-card.success .stat-value {
-  color: #059669;
+  color: var(--success-text);
 }
 
 .stat-card.danger .stat-value {
-  color: #dc2626;
+  color: var(--danger-text);
 }
 
 .stat-card.info .stat-value {
@@ -1040,7 +1062,7 @@ tbody tr:hover {
 
 .btn-primary {
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -1104,7 +1126,7 @@ input[type='date']:focus,
 textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 /* ---------- Modal base ---------- */
@@ -1116,7 +1138,7 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--overlay-bg);
 }
 
 .modal-container {
