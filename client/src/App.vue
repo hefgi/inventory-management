@@ -1,64 +1,123 @@
 <template>
-  <div class="app">
-    <header class="top-nav">
-      <div class="nav-container">
-        <div class="logo">
-          <h1>{{ t('nav.companyName') }}</h1>
-          <span class="subtitle">{{ t('nav.subtitle') }}</span>
+  <div class="app-shell" :class="{ 'sidebar-collapsed': collapsed }">
+    <aside class="sidebar" :class="{ 'is-open': mobileOpen }" :aria-label="t('nav.companyName')">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">CC</div>
+        <div class="brand-text">
+          <span class="brand-name">{{ t('nav.companyName') }}</span>
+          <span class="brand-subtitle">{{ t('nav.subtitle') }}</span>
         </div>
-        <nav class="nav-tabs">
-          <router-link to="/" :class="{ active: $route.path === '/' }">
-            {{ t('nav.overview') }}
-          </router-link>
-          <router-link to="/inventory" :class="{ active: $route.path === '/inventory' }">
-            {{ t('nav.inventory') }}
-          </router-link>
-          <router-link to="/orders" :class="{ active: $route.path === '/orders' }">
-            {{ t('nav.orders') }}
-          </router-link>
-          <router-link to="/spending" :class="{ active: $route.path === '/spending' }">
-            {{ t('nav.finance') }}
-          </router-link>
-          <router-link to="/demand" :class="{ active: $route.path === '/demand' }">
-            {{ t('nav.demandForecast') }}
-          </router-link>
-          <router-link to="/restocking" :class="{ active: $route.path === '/restocking' }">
-            {{ t('nav.restocking') }}
-          </router-link>
-          <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
-            Reports
-          </router-link>
-        </nav>
-        <LanguageSwitcher />
-        <ProfileMenu
-          @show-profile-details="showProfileDetails = true"
-          @show-tasks="showTasks = true"
-        />
       </div>
-    </header>
-    <FilterBar />
-    <main class="main-content">
-      <router-view />
-    </main>
+      <nav class="sidebar-nav" :aria-label="t('nav.companyName')">
+        <router-link
+          v-for="item in navItems"
+          :key="item.to"
+          :to="item.to"
+          class="nav-item"
+          active-class=""
+          exact-active-class="is-active"
+          :title="collapsed ? t(item.labelKey) : null"
+        >
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <template v-if="item.icon === 'grid'">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </template>
+            <template v-else-if="item.icon === 'box'">
+              <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
+              <path d="M3 8l9 5 9-5" />
+              <path d="M12 13v8" />
+            </template>
+            <template v-else-if="item.icon === 'clipboard'">
+              <rect x="5" y="4" width="14" height="17" rx="2" />
+              <path d="M9 4h6v3H9z" />
+              <path d="M9 12h6M9 16h6" />
+            </template>
+            <template v-else-if="item.icon === 'dollar'">
+              <path d="M12 3v18" />
+              <path d="M16 7.5C15.2 6.6 13.8 6 12 6c-2.2 0-4 1-4 3s1.8 2.6 4 3 4 1 4 3-1.8 3-4 3c-1.8 0-3.2-.6-4-1.5" />
+            </template>
+            <template v-else-if="item.icon === 'trending'">
+              <path d="M3 17l6-6 4 4 8-8" />
+              <path d="M15 7h6v6" />
+            </template>
+            <template v-else>
+              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+            </template>
+          </svg>
+          <span class="nav-label">{{ t(item.labelKey) }}</span>
+        </router-link>
+      </nav>
+      <div class="sidebar-footer">
+        <button
+          type="button"
+          class="collapse-toggle"
+          :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+          :aria-expanded="String(!collapsed)"
+          @click="toggleCollapsed"
+        >
+          <svg class="nav-icon collapse-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 17l-5-5 5-5" />
+            <path d="M18 17l-5-5 5-5" />
+          </svg>
+          <span class="nav-label">{{ collapsed ? 'Expand' : 'Collapse' }}</span>
+        </button>
+      </div>
+    </aside>
 
-    <ProfileDetailsModal
-      :is-open="showProfileDetails"
-      @close="showProfileDetails = false"
-    />
+    <div v-if="mobileOpen" class="sidebar-backdrop" @click="closeMobile"></div>
 
-    <TasksModal
-      :is-open="showTasks"
-      :tasks="tasks"
-      @close="showTasks = false"
-      @add-task="addTask"
-      @delete-task="deleteTask"
-      @toggle-task="toggleTask"
-    />
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="hamburger"
+            aria-label="Open navigation"
+            :aria-expanded="String(mobileOpen)"
+            @click="mobileOpen = !mobileOpen"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <h1 class="topbar-title">{{ pageTitle }}</h1>
+        </div>
+        <div class="topbar-right">
+          <LanguageSwitcher />
+          <ProfileMenu
+            @show-profile-details="showProfileDetails = true"
+            @show-tasks="showTasks = true"
+          />
+        </div>
+      </header>
+      <FilterBar />
+      <main class="page">
+        <router-view />
+      </main>
+    </div>
   </div>
+
+  <ProfileDetailsModal
+    :is-open="showProfileDetails"
+    @close="showProfileDetails = false"
+  />
+
+  <TasksModal
+    :is-open="showTasks"
+    :tasks="tasks"
+    @close="showTasks = false"
+    @add-task="addTask"
+    @delete-task="deleteTask"
+    @toggle-task="toggleTask"
+  />
 </template>
 
 <script>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
@@ -80,6 +139,47 @@ export default {
   setup() {
     const { currentUser } = useAuth()
     const { t } = useI18n()
+    const route = useRoute()
+
+    const navItems = [
+      { to: '/', labelKey: 'nav.overview', icon: 'grid' },
+      { to: '/inventory', labelKey: 'nav.inventory', icon: 'box' },
+      { to: '/orders', labelKey: 'nav.orders', icon: 'clipboard' },
+      { to: '/spending', labelKey: 'nav.finance', icon: 'dollar' },
+      { to: '/demand', labelKey: 'nav.demandForecast', icon: 'trending' },
+      { to: '/reports', labelKey: 'nav.reports', icon: 'chart' }
+    ]
+
+    const pageTitle = computed(() => {
+      const item = navItems.find(i => i.to === route.path)
+      return item ? t(item.labelKey) : ''
+    })
+
+    const readCollapsed = () => {
+      try {
+        const stored = localStorage.getItem('sidebar-collapsed')
+        if (stored !== null) return stored === 'true'
+      } catch (e) {
+        // localStorage unavailable
+      }
+      return window.matchMedia('(max-width: 1023px)').matches
+    }
+    const collapsed = ref(readCollapsed())
+    const mobileOpen = ref(false)
+
+    const toggleCollapsed = () => {
+      collapsed.value = !collapsed.value
+      try {
+        localStorage.setItem('sidebar-collapsed', String(collapsed.value))
+      } catch (e) {
+        // ignore
+      }
+    }
+    const closeMobile = () => { mobileOpen.value = false }
+    const onKeydown = (e) => {
+      if (e.key === 'Escape') closeMobile()
+    }
+    watch(() => route.path, closeMobile)
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
@@ -149,10 +249,22 @@ export default {
       }
     }
 
-    onMounted(loadTasks)
+    onMounted(() => {
+      loadTasks()
+      window.addEventListener('keydown', onKeydown)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('keydown', onKeydown)
+    })
 
     return {
       t,
+      navItems,
+      pageTitle,
+      collapsed,
+      mobileOpen,
+      toggleCollapsed,
+      closeMobile,
       showProfileDetails,
       showTasks,
       tasks,
@@ -163,6 +275,7 @@ export default {
   }
 }
 </script>
+
 
 <style>
 :root {
@@ -231,127 +344,285 @@ body {
   outline-offset: 2px;
 }
 
-.app {
+/* ---------- App shell ---------- */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  height: 100vh;
+  transition: grid-template-columns 200ms ease;
+}
+
+.app-shell.sidebar-collapsed {
+  grid-template-columns: var(--sidebar-width-collapsed) 1fr;
+}
+
+.sidebar {
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  min-width: 0;
 }
 
-.top-nav {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.nav-container {
-  max-width: 1600px;
-  margin: 0 auto;
+.sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0 2rem;
-  height: 70px;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  margin-bottom: var(--space-4);
+  min-height: var(--topbar-height);
 }
 
-/* Logo, language picker and profile menu keep their natural width; only the
-   tab strip may shrink, so the header never grows wider than the viewport. */
-.nav-container > * {
+.brand-mark {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-name {
+  color: #ffffff;
+  font-size: var(--text-base);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-subtitle {
+  color: var(--sidebar-text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  overflow-y: auto;
+}
+
+.nav-item,
+.collapse-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--sidebar-text);
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.nav-item:hover,
+.collapse-toggle:hover {
+  background: var(--sidebar-hover);
+  color: #ffffff;
+}
+
+.nav-item.is-active {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
+}
+
+.nav-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-primary);
+}
+
+.nav-icon {
   flex-shrink: 0;
 }
 
-.nav-container > .nav-tabs {
-  margin-left: auto;
-  flex-shrink: 1;
+.nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-footer {
+  padding: var(--space-3);
+  border-top: 1px solid var(--sidebar-hover);
+}
+
+.collapse-icon {
+  transition: transform 200ms ease;
+}
+
+.sidebar-collapsed .collapse-icon {
+  transform: rotate(180deg);
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+.app-main {
   min-width: 0;
-  /* Safety net for narrow screens: scroll the tabs instead of overlapping */
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.logo {
-  white-space: nowrap;
+  height: 100vh;
+  overflow-y: auto;
   display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
+  flex-direction: column;
 }
 
-.logo h1 {
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.025em;
-}
-
-.subtitle {
-  font-size: 0.813rem;
-  color: #64748b;
-  font-weight: 400;
-  padding-left: 0.75rem;
-  border-left: 1px solid #e2e8f0;
-}
-
-.nav-tabs {
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-shrink: 0;
+  height: var(--topbar-height);
+  padding: 0 var(--space-8);
   display: flex;
-  gap: 0.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.nav-tabs a {
-  padding: 0.625rem 0.75rem;
-  color: #64748b;
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 0.938rem;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-  position: relative;
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.topbar-right {
+  gap: var(--space-4);
+}
+
+.topbar-title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* The full header (logo + subtitle + 7 tabs + language + profile) needs about
-   1510px. Drop the subtitle below that, then tighten container spacing below
-   1300px so the profile menu stays on screen at 1280px. */
-@media (max-width: 1520px) {
-  .subtitle {
+.hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.hamburger:hover {
+  background: var(--color-surface-muted);
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .sidebar-collapsed .sidebar-brand {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .sidebar-collapsed .brand-text,
+  .sidebar-collapsed .nav-label {
     display: none;
   }
-}
-
-@media (max-width: 1300px) {
-  .nav-container {
-    gap: 0.75rem;
-    padding: 0 1.5rem;
+  .sidebar-collapsed .nav-item,
+  .sidebar-collapsed .collapse-toggle {
+    justify-content: center;
+    padding: 0;
   }
 }
 
-.nav-tabs a:hover {
-  color: #0f172a;
-  background: #f1f5f9;
-}
+@media (max-width: 767px) {
+  .app-shell,
+  .app-shell.sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
 
-.nav-tabs a.active {
-  color: #2563eb;
-  background: #eff6ff;
-}
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    z-index: 1100;
+    transform: translateX(-100%);
+    transition: transform 200ms ease;
+  }
 
-.nav-tabs a.active::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #2563eb;
-}
+  .sidebar.is-open {
+    transform: translateX(0);
+  }
 
-.main-content {
-  flex: 1;
-  max-width: 1600px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 1.5rem 2rem;
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(15, 23, 42, 0.4);
+  }
+
+  .collapse-toggle {
+    display: none;
+  }
+
+  .hamburger {
+    display: inline-flex;
+  }
+
+  .topbar {
+    padding: 0 var(--space-4);
+  }
+
+  .page {
+    padding: var(--space-4);
+  }
 }
 
 /* ---------- Page header ---------- */
