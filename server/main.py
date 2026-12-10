@@ -355,11 +355,16 @@ def create_purchase_order(request: CreatePurchaseOrderRequest):
         raise HTTPException(status_code=404, detail="Backlog item not found")
     if any(po["backlog_item_id"] == request.backlog_item_id for po in purchase_orders):
         raise HTTPException(status_code=409, detail="A purchase order already exists for this backlog item")
+    # min_length=1 lets "   " through; reject it here, the same way tasks do,
+    # so a PO is never stored with an empty supplier after stripping.
+    supplier_name = request.supplier_name.strip()
+    if not supplier_name:
+        raise HTTPException(status_code=400, detail="Supplier name must not be blank")
 
     po = {
         "id": f"PO-{uuid4().hex[:8].upper()}",
         "backlog_item_id": request.backlog_item_id,
-        "supplier_name": request.supplier_name.strip(),
+        "supplier_name": supplier_name,
         "quantity": request.quantity,
         "unit_cost": request.unit_cost,
         "expected_delivery_date": request.expected_delivery_date.isoformat(),
