@@ -43,6 +43,11 @@
               <path d="M3 17l6-6 4 4 8-8" />
               <path d="M15 7h6v6" />
             </template>
+            <template v-else-if="item.icon === 'cart'">
+              <circle cx="9" cy="20" r="1.25" />
+              <circle cx="18" cy="20" r="1.25" />
+              <path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6" />
+            </template>
             <template v-else>
               <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
             </template>
@@ -147,6 +152,7 @@ export default {
       { to: '/orders', labelKey: 'nav.orders', icon: 'clipboard' },
       { to: '/spending', labelKey: 'nav.finance', icon: 'dollar' },
       { to: '/demand', labelKey: 'nav.demandForecast', icon: 'trending' },
+      { to: '/restocking', labelKey: 'nav.restocking', icon: 'cart' },
       { to: '/reports', labelKey: 'nav.reports', icon: 'chart' }
     ]
 
