@@ -563,6 +563,8 @@ export default {
     const loadData = async () => {
       try {
         loading.value = true
+        // Clear any previous failure so a successful reload hides the error banner
+        error.value = null
         const filters = getCurrentFilters()
 
         const [summaryData, ordersData, inventoryData, backlogData] = await Promise.all([
