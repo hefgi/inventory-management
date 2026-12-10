@@ -25,6 +25,7 @@ import { computed } from 'vue'
 import BaseModal from './BaseModal.vue'
 import { useI18n } from '../composables/useI18n'
 import { formatCurrency } from '../utils/currency'
+import { formatTransactionId } from '../utils/transactions'
 
 const props = defineProps({
   isOpen: { type: Boolean, required: true },
@@ -52,7 +53,7 @@ const rows = computed(() => {
   const tx = props.transaction
   if (!tx) return []
   const list = [
-    { key: 'id', label: t('finance.transactions.id'), value: tx.id || '-' },
+    { key: 'id', label: t('finance.transactions.id'), value: formatTransactionId(tx.id) },
     { key: 'description', label: t('finance.transactions.description'), value: tx.description || '-' },
     { key: 'vendor', label: t('finance.transactions.vendor'), value: tx.vendor || '-' },
     { key: 'date', label: t('finance.transactions.date'), value: formatDate(tx.date) },

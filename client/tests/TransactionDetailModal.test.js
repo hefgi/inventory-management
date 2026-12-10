@@ -33,6 +33,14 @@ afterEach(() => {
 })
 
 describe('TransactionDetailModal', () => {
+  it('formats the id like the Finance table (numeric ids padded, 0 kept)', () => {
+    mountModal({ transaction: { ...tx, id: 7 } })
+    expect(document.body.querySelector('dl').textContent).toContain('007')
+    wrapper.unmount()
+    mountModal({ transaction: { ...tx, id: 0 } })
+    expect(document.body.querySelector('dl').textContent).toContain('000')
+  })
+
   it('renders nothing when closed', () => {
     mountModal({ isOpen: false })
     expect(document.body.querySelector('[role="dialog"]')).toBeNull()
