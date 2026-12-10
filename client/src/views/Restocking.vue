@@ -65,7 +65,7 @@
             <thead>
               <tr>
                 <th class="col-check">{{ t('restocking.table.include') }}</th>
-                <th>{{ t('restocking.table.sku') }}</th>
+                <th class="col-sku">{{ t('restocking.table.sku') }}</th>
                 <th>{{ t('restocking.table.itemName') }}</th>
                 <th>{{ t('restocking.table.trend') }}</th>
                 <th>{{ t('restocking.table.gap') }}</th>
@@ -82,14 +82,18 @@
                 :class="{ muted: qtyFor(item) === 0 }"
               >
                 <td class="col-check">
+                  <!-- A row only counts as included when it gets units. Rows the
+                       budget cannot reach show unticked and disabled; rows the
+                       user excluded stay enabled so they can be ticked again. -->
                   <input
                     type="checkbox"
-                    :checked="!excluded.includes(item.item_sku)"
+                    :checked="isIncluded(item)"
+                    :disabled="isOutOfBudget(item)"
                     :aria-label="item.item_sku"
                     @change="toggleItem(item.item_sku)"
                   />
                 </td>
-                <td><strong>{{ item.item_sku }}</strong></td>
+                <td class="col-sku"><strong>{{ item.item_sku }}</strong></td>
                 <td>{{ translateProductName(item.item_name) }}</td>
                 <td>
                   <span :class="['badge', item.trend]">{{ t(`trends.${item.trend}`) }}</span>
@@ -188,13 +192,18 @@ export default {
     })
 
     const qtyFor = (item) => recommendation.value.qtyBySku[item.item_sku] || 0
+    const isExcluded = (item) => excluded.value.includes(item.item_sku)
+    const isIncluded = (item) => !isExcluded(item) && qtyFor(item) > 0
+    // Selected by the user but the budget ran out before reaching it
+    const isOutOfBudget = (item) => !isExcluded(item) && qtyFor(item) === 0
 
     const plannedSpend = computed(() => recommendation.value.spentCents / 100)
     const remainingBudget = computed(() => (toCents(budget.value) - recommendation.value.spentCents) / 100)
 
     const orderLines = computed(() => {
       return candidates.value
-        .filter(item => qtyFor(item) > 0)
+        // Never send 0-quantity or user-excluded lines
+        .filter(item => isIncluded(item))
         .map(item => ({ item_sku: item.item_sku, quantity: qtyFor(item) }))
     })
 
@@ -264,6 +273,8 @@ export default {
       placedOrder,
       formatMoney,
       qtyFor,
+      isIncluded,
+      isOutOfBudget,
       toggleItem,
       placeOrder,
       translateProductName
@@ -305,6 +316,14 @@ export default {
 .col-check {
   width: 70px;
   text-align: center;
+}
+
+.col-sku {
+  white-space: nowrap;
+}
+
+.col-check input:disabled {
+  cursor: not-allowed;
 }
 
 tr.muted td {
