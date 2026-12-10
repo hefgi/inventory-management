@@ -54,3 +54,14 @@ class TestReportsEndpoints:
             assert m["order_count"] == counts[m["month"]]
             assert m["delivered_count"] <= m["order_count"]
         assert sum(m["order_count"] for m in client.get("/api/reports/monthly-trends").json()) == len(orders)
+
+    def test_reports_respect_filters(self, client):
+        """Filtered reports count the same orders as the filtered orders endpoint."""
+        params = "warehouse=Tokyo&status=Delivered"
+        orders = client.get(f"/api/orders?{params}").json()
+
+        quarterly = client.get(f"/api/reports/quarterly?{params}").json()
+        monthly = client.get(f"/api/reports/monthly-trends?{params}").json()
+        assert len(orders) > 0
+        assert sum(q["total_orders"] for q in quarterly) == len(orders)
+        assert sum(m["order_count"] for m in monthly) == len(orders)
