@@ -55,6 +55,7 @@ npm install && npm run dev
 - `GET /api/dashboard/summary` - All filters
 - `GET /api/demand`, `/api/backlog` - No filters
 - `GET /api/spending/*` - Summary, monthly, categories, transactions
+- `GET /api/suppliers` (filter: status), `GET /api/suppliers/{id}` - Suppliers with lead time and on-time rate; detail includes the inventory items they supply. Inventory items and demand forecasts link to a supplier via `supplier_id`, and demand/restock lead times come from the supplier
 
 ## Coding Conventions
 - Always document non-obvious logic changes with comments
