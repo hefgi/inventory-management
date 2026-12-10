@@ -199,20 +199,28 @@ body {
   margin: 0 auto;
   display: flex;
   align-items: center;
+  gap: 1rem;
   padding: 0 2rem;
   height: 70px;
 }
 
-.nav-container > .nav-tabs {
-  margin-left: auto;
-  margin-right: 1rem;
+/* Logo, language picker and profile menu keep their natural width; only the
+   tab strip may shrink, so the header never grows wider than the viewport. */
+.nav-container > * {
+  flex-shrink: 0;
 }
 
-.nav-container > .language-switcher {
-  margin-right: 1rem;
+.nav-container > .nav-tabs {
+  margin-left: auto;
+  flex-shrink: 1;
+  min-width: 0;
+  /* Safety net for narrow screens: scroll the tabs instead of overlapping */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .logo {
+  white-space: nowrap;
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
@@ -239,7 +247,7 @@ body {
 }
 
 .nav-tabs a {
-  padding: 0.625rem 1.25rem;
+  padding: 0.625rem 0.75rem;
   color: #64748b;
   text-decoration: none;
   font-weight: 500;
@@ -247,6 +255,23 @@ body {
   border-radius: 6px;
   transition: all 0.2s ease;
   position: relative;
+  white-space: nowrap;
+}
+
+/* The full header (logo + subtitle + 7 tabs + language + profile) needs about
+   1510px. Drop the subtitle below that, then tighten container spacing below
+   1300px so the profile menu stays on screen at 1280px. */
+@media (max-width: 1520px) {
+  .subtitle {
+    display: none;
+  }
+}
+
+@media (max-width: 1300px) {
+  .nav-container {
+    gap: 0.75rem;
+    padding: 0 1.5rem;
+  }
 }
 
 .nav-tabs a:hover {
