@@ -89,12 +89,18 @@
             </div>
             <div class="chart-area">
               <div v-for="month in monthlySpending" :key="month.month" class="bar-group">
-                <div class="stacked-bar" @click="showCostDetail(month)">
+                <!-- A real button so the month's cost breakdown opens with Tab + Enter/Space -->
+                <button
+                  type="button"
+                  class="stacked-bar"
+                  :aria-label="t('common.viewDetailsFor', { name: `${translateMonth(month.month)}, ${currencySymbol}${(month.procurement + month.operational + month.labor + month.overhead).toLocaleString()}` })"
+                  @click="showCostDetail(month)"
+                >
                   <div class="bar-segment procurement" :style="{ height: getBarHeight(month.procurement) + '%' }" :title="`Procurement: ${currencySymbol}${month.procurement.toLocaleString()}`"></div>
                   <div class="bar-segment operational" :style="{ height: getBarHeight(month.operational) + '%' }" :title="`Operational: ${currencySymbol}${month.operational.toLocaleString()}`"></div>
                   <div class="bar-segment labor" :style="{ height: getBarHeight(month.labor) + '%' }" :title="`Labor: ${currencySymbol}${month.labor.toLocaleString()}`"></div>
                   <div class="bar-segment overhead" :style="{ height: getBarHeight(month.overhead) + '%' }" :title="`Overhead: ${currencySymbol}${month.overhead.toLocaleString()}`"></div>
-                </div>
+                </button>
                 <span class="bar-label">{{ translateMonth(month.month) }}</span>
               </div>
             </div>
@@ -148,7 +154,12 @@
                   v-for="transaction in recentTransactions"
                   :key="transaction.id"
                   class="clickable-row"
+                  tabindex="0"
+                  role="button"
+                  :aria-label="t('common.viewDetailsFor', { name: transaction.description })"
                   @click="handleTransactionClick(transaction)"
+                  @keydown.enter.prevent="handleTransactionClick(transaction)"
+                  @keydown.space.prevent="handleTransactionClick(transaction)"
                 >
                   <td class="transaction-id">{{ transaction.id.toString().padStart(3, '0') }}</td>
                   <td class="transaction-description">{{ transaction.description }}</td>
@@ -666,6 +677,13 @@ export default {
   padding-bottom: var(--space-8);
   cursor: pointer;
   transition: opacity 150ms ease;
+  /* reset native button styles */
+  background: none;
+  border: 0;
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
+  font: inherit;
 }
 
 .stacked-bar:hover { opacity: 0.85; }

@@ -68,7 +68,12 @@
                 v-for="item in filteredItems"
                 :key="item.id"
                 class="clickable-row"
+                tabindex="0"
+                role="button"
+                :aria-label="t('common.viewDetailsFor', { name: `${item.sku} ${translateProductName(item.name)}` })"
                 @click="showItemDetail(item)"
+                @keydown.enter.prevent="showItemDetail(item)"
+                @keydown.space.prevent="showItemDetail(item)"
               >
                 <td><strong>{{ item.sku }}</strong></td>
                 <td>{{ translateProductName(item.name) }}</td>
