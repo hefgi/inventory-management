@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -101,11 +102,46 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算内で需要トレンドを優先した補充発注を計画します',
+    budget: '予算',
+    plannedSpend: '計画支出',
+    remainingBudget: '残り予算',
+    budgetSlider: '補充予算',
+    candidates: '補充候補',
+    noCandidates: '現在の需要を上回る予測の品目はありません',
+    placeOrder: '発注する',
+    submitting: '送信中...',
+    orderPlaced: '注文 {orderNumber} を提出しました。',
+    viewOrders: '注文を表示',
+    loadError: '需要予測の読み込みに失敗しました',
+    submitError: '注文の発注に失敗しました',
+    table: {
+      include: '対象',
+      sku: 'SKU',
+      itemName: '品目名',
+      trend: 'トレンド',
+      gap: '需要ギャップ',
+      recommendedQty: '推奨数量',
+      unitCost: '単価',
+      lineTotal: '明細合計',
+      leadTime: 'リードタイム(日)'
+    }
+  },
+
   // Orders
   orders: {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '提出済み注文',
+    noSubmittedOrders: '提出済みの補充発注はまだありません',
+    submittedOrdersError: '提出済み注文の読み込みに失敗しました',
+    leadTime: 'リードタイム',
+    submittedDate: '提出日',
+    daysCount: '{count}日',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
@@ -201,6 +237,7 @@ export default {
   // Statuses
   status: {
     delivered: '配達済み',
+    submitted: '提出済み',
     shipped: '出荷済み',
     processing: '処理中',
     backordered: 'バックオーダー',
