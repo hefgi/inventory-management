@@ -287,11 +287,11 @@ export default {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.875rem;
-  background: white;
-  border: 1px solid #cbd5e1;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   font-size: 0.875rem;
-  color: #0f172a;
+  color: var(--color-text);
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s;
@@ -303,8 +303,8 @@ export default {
 }
 
 .export-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: var(--color-surface-muted);
+  border-color: var(--color-text-subtle);
 }
 
 .export-btn:disabled {

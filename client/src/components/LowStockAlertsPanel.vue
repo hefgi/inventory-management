@@ -182,7 +182,7 @@ export default {
   z-index: 1200;
   display: flex;
   justify-content: flex-end;
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--overlay-bg);
 }
 
 .alerts-panel {
@@ -218,7 +218,7 @@ export default {
 }
 
 .summary-critical {
-  color: #991b1b;
+  color: var(--danger-text);
   font-weight: 500;
 }
 
@@ -377,7 +377,7 @@ export default {
 
 .panel-enter-from,
 .panel-leave-to {
-  background: rgba(15, 23, 42, 0);
+  background: transparent;
 }
 
 .panel-enter-from .alerts-panel,

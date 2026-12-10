@@ -398,7 +398,7 @@ tr.muted .badge {
 .success-message {
   background: color-mix(in srgb, var(--color-success) 10%, var(--color-surface));
   border: 1px solid color-mix(in srgb, var(--color-success) 40%, var(--color-surface));
-  color: color-mix(in srgb, var(--color-success) 55%, black);
+  color: var(--success-text);
   padding: var(--space-4);
   border-radius: var(--radius-md);
   margin: var(--space-4) 0;

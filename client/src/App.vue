@@ -673,8 +673,8 @@ body {
   min-width: 20px;
   padding: 0 var(--space-2);
   border-radius: 999px;
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-text);
   font-size: var(--text-xs);
   font-weight: 600;
   line-height: 20px;
@@ -683,8 +683,8 @@ body {
 }
 
 .nav-badge.critical {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .bell-button {
@@ -716,7 +716,7 @@ body {
   padding: 0 4px;
   border-radius: 999px;
   background: var(--color-warning);
-  color: #ffffff;
+  color: var(--color-on-accent); /* navy on yellow; white would fail contrast */
   font-size: 10px;
   font-weight: 600;
   line-height: 16px;
