@@ -467,6 +467,12 @@ body {
   outline-offset: 2px;
 }
 
+/* Focusable table rows: draw the ring inside the row so the table's
+   scroll container does not clip it */
+tr[tabindex]:focus-visible {
+  outline-offset: -2px;
+}
+
 /* ---------- App shell ---------- */
 .app-shell {
   display: grid;
