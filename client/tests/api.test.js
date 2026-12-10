@@ -2,8 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import axios from 'axios'
 import { api } from '../src/api'
 
+// api.js registers a request interceptor (X-Actor header) at import time, so the
+// mock needs interceptors.request.use as well as the HTTP verbs.
 vi.mock('axios', () => ({
-  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() }
+  default: {
+    get: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
+    delete: vi.fn(),
+    interceptors: { request: { use: vi.fn() } }
+  }
 }))
 
 // Query string of the last GET, independent of the configured base URL
