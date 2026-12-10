@@ -8,7 +8,7 @@
     "trend": "increasing",
     "period": "Next 30 days",
     "unit_cost": 12.5,
-    "lead_time_days": 14
+    "supplier_id": "SUP-006"
   },
   {
     "id": "2",
@@ -19,7 +19,7 @@
     "trend": "stable",
     "period": "Next 30 days",
     "unit_cost": 45.0,
-    "lead_time_days": 21
+    "supplier_id": "SUP-003"
   },
   {
     "id": "3",
@@ -30,7 +30,7 @@
     "trend": "increasing",
     "period": "Next 30 days",
     "unit_cost": 8.75,
-    "lead_time_days": 10
+    "supplier_id": "SUP-006"
   },
   {
     "id": "4",
@@ -41,7 +41,7 @@
     "trend": "decreasing",
     "period": "Next 30 days",
     "unit_cost": 420.0,
-    "lead_time_days": 30
+    "supplier_id": "SUP-003"
   },
   {
     "id": "5",
@@ -52,7 +52,7 @@
     "trend": "increasing",
     "period": "Next 30 days",
     "unit_cost": 15.2,
-    "lead_time_days": 7
+    "supplier_id": "SUP-006"
   },
   {
     "id": "6",
@@ -63,7 +63,7 @@
     "trend": "stable",
     "period": "Next 30 days",
     "unit_cost": 68.0,
-    "lead_time_days": 18
+    "supplier_id": "SUP-004"
   },
   {
     "id": "7",
@@ -74,7 +74,7 @@
     "trend": "stable",
     "period": "Next 30 days",
     "unit_cost": 18.99,
-    "lead_time_days": 12
+    "supplier_id": "SUP-005"
   },
   {
     "id": "8",
@@ -85,7 +85,7 @@
     "trend": "stable",
     "period": "Next 30 days",
     "unit_cost": 32.5,
-    "lead_time_days": 14
+    "supplier_id": "SUP-002"
   },
   {
     "id": "9",
@@ -96,6 +96,6 @@
     "trend": "stable",
     "period": "Next 30 days",
     "unit_cost": 145.0,
-    "lead_time_days": 25
+    "supplier_id": "SUP-004"
   }
 ]

@@ -35,8 +35,14 @@
 
               <div class="form-grid">
                 <div class="form-field full">
-                  <label for="po-supplier">Supplier name</label>
+                  <label for="po-supplier">{{ t('purchaseOrder.supplierName') }}</label>
                   <input id="po-supplier" v-model="form.supplier_name" type="text" maxlength="120" required />
+                  <small v-if="suggestedSupplierId && usesSuggestedSupplier" class="field-hint">
+                    {{ t('purchaseOrder.supplierLeadTime', { count: backlogItem.supplier_lead_time_days }) }}
+                  </small>
+                  <small v-else-if="suggestedSupplierId" class="field-hint">
+                    {{ t('purchaseOrder.customSupplierHint', { name: backlogItem.supplier_name }) }}
+                  </small>
                 </div>
                 <div class="form-field">
                   <label for="po-quantity">Quantity</label>
@@ -47,7 +53,7 @@
                   <input id="po-cost" v-model.number="form.unit_cost" type="number" min="0" step="0.01" required />
                 </div>
                 <div class="form-field full">
-                  <label for="po-date">Expected delivery date</label>
+                  <label for="po-date">{{ t('purchaseOrder.expectedDelivery') }}</label>
                   <input id="po-date" v-model="form.expected_delivery_date" type="date" required />
                 </div>
                 <div class="form-field full">
@@ -99,7 +105,7 @@
                     <div class="info-value">{{ translateProductName(backlogItem.item_name) }}</div>
                   </div>
                   <div class="info-item">
-                    <div class="info-label">Supplier</div>
+                    <div class="info-label">{{ t('purchaseOrder.supplier') }}</div>
                     <div class="info-value">{{ purchaseOrder.supplier_name }}</div>
                   </div>
                   <div class="info-item">
@@ -156,7 +162,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'po-created'])
 
-const { currentCurrency, translateProductName } = useI18n()
+const { t, currentCurrency, translateProductName } = useI18n()
 
 const DEFAULT_LEAD_DAYS = 14
 
@@ -185,11 +191,24 @@ const toDateInput = (date) => {
   return `${y}-${m}-${d}`
 }
 
+// Supplier suggested by the backlog item (null when the item has none)
+const suggestedSupplierId = computed(() => props.backlogItem?.supplier_id || null)
+
+// True while the typed name still matches the suggested supplier. Only then do we
+// send supplier_id; an edited name is treated as a free-text supplier.
+const usesSuggestedSupplier = computed(() => {
+  return !!suggestedSupplierId.value &&
+    form.value.supplier_name.trim() === (props.backlogItem.supplier_name || '')
+})
+
 const resetForm = () => {
   const delivery = new Date()
-  delivery.setDate(delivery.getDate() + DEFAULT_LEAD_DAYS)
+  // Default delivery = today + supplier lead time; fall back if missing/invalid
+  const lead = Number(props.backlogItem?.supplier_lead_time_days)
+  const leadDays = suggestedSupplierId.value && Number.isFinite(lead) && lead >= 0 ? lead : DEFAULT_LEAD_DAYS
+  delivery.setDate(delivery.getDate() + leadDays)
   form.value = {
-    supplier_name: '',
+    supplier_name: suggestedSupplierId.value ? props.backlogItem.supplier_name || '' : '',
     quantity: Math.max(shortage.value, 1),
     unit_cost: null,
     expected_delivery_date: toDateInput(delivery),
@@ -256,9 +275,13 @@ const submit = async () => {
   submitting.value = true
   error.value = null
   try {
+    // Suggested supplier kept: send supplier_id (server sets the name). Otherwise free-text name.
+    const supplierFields = usesSuggestedSupplier.value
+      ? { supplier_id: suggestedSupplierId.value }
+      : { supplier_name: form.value.supplier_name.trim() }
     const po = await api.createPurchaseOrder({
       backlog_item_id: props.backlogItem.id,
-      supplier_name: form.value.supplier_name.trim(),
+      ...supplierFields,
       quantity: form.value.quantity,
       unit_cost: form.value.unit_cost,
       expected_delivery_date: form.value.expected_delivery_date,
@@ -391,6 +414,11 @@ watch(() => props.isOpen, (open) => {
 .form-field input,
 .form-field textarea {
   width: 100%;
+}
+
+.field-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 
 .form-field textarea {

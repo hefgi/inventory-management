@@ -56,6 +56,7 @@
                 <th>{{ t('inventory.table.category') }}</th>
                 <th>{{ t('inventory.table.quantityOnHand') }}</th>
                 <th>{{ t('inventory.table.reorderPoint') }}</th>
+                <th>{{ t('inventory.table.supplier') }}</th>
                 <th>{{ t('inventory.table.unitCost') }}</th>
                 <th>{{ t('inventory.table.totalValue') }}</th>
                 <th>{{ t('inventory.table.location') }}</th>
@@ -74,6 +75,7 @@
                 <td>{{ translateCategory(item.category) }}</td>
                 <td><strong>{{ item.quantity_on_hand }}</strong></td>
                 <td>{{ item.reorder_point }}</td>
+                <td>{{ item.supplier_name || '-' }}</td>
                 <td>{{ currencySymbol }}{{ item.unit_cost.toFixed(2) }}</td>
                 <td><strong>{{ currencySymbol }}{{ (item.quantity_on_hand * item.unit_cost).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}</strong></td>
                 <td>{{ translateWarehouse(item.location) }}</td>
@@ -366,7 +368,7 @@ export default {
 }
 
 .table-container table {
-  min-width: 880px;
+  min-width: 980px;
 }
 
 .clickable-row {

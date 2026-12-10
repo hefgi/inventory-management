@@ -59,6 +59,26 @@ class TestPurchaseOrderValidation:
         assert response.json()["supplier_name"] == "Acme"
         assert response.json()["notes"] == "rush"
 
+    def test_supplier_id_replaces_name_and_date(self, client):
+        """A known supplier names the PO and supplies the delivery date."""
+        body = {k: v for k, v in PO.items() if k not in ("supplier_name", "expected_delivery_date")}
+        response = client.post("/api/purchase-orders", json={**body, "supplier_id": "SUP-006"})
+        assert response.status_code == 201
+        assert response.json()["supplier_name"] == main.find_supplier("SUP-006")["name"]
+        assert response.json()["expected_delivery_date"]
+
+    def test_supplier_id_wins_over_free_text_name(self, client):
+        response = client.post("/api/purchase-orders",
+                               json={**PO, "supplier_id": "SUP-006", "supplier_name": "Someone else"})
+        assert response.status_code == 201
+        assert response.json()["supplier_name"] == main.find_supplier("SUP-006")["name"]
+
+    def test_unknown_supplier_id_rejected(self, client):
+        before = len(purchase_orders)
+        response = client.post("/api/purchase-orders", json={**PO, "supplier_id": "SUP-999"})
+        assert response.status_code == 400
+        assert len(purchase_orders) == before
+
     def test_zero_unit_cost_allowed(self, client):
         assert client.post("/api/purchase-orders", json={**PO, "unit_cost": 0}).status_code == 201
 

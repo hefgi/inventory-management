@@ -98,6 +98,15 @@ class TestAuditRecording:
         assert entry["entity_id"] == response.json()["id"]
         assert "Acme Filters" in entry["summary"]
 
+    def test_purchase_order_with_supplier_id_logs_supplier_name(self, client):
+        response = client.post("/api/purchase-orders", json={
+            "backlog_item_id": "1", "supplier_id": "SUP-006", "quantity": 10, "unit_cost": 1,
+        })
+        assert response.status_code == 201
+
+        [entry] = entries(client)["items"]
+        assert response.json()["supplier_name"] in entry["summary"]
+
     def test_restock_order_create_is_logged(self, client):
         sku = main.demand_forecasts[0]["item_sku"]
         response = client.post("/api/restock-orders", json={
@@ -119,6 +128,8 @@ class TestAuditRecording:
         ("post", "/api/purchase-orders", {"json": {
             "backlog_item_id": "nope", "supplier_name": "X", "quantity": 1,
             "unit_cost": 1, "expected_delivery_date": "2026-12-24"}}),
+        ("post", "/api/purchase-orders", {"json": {
+            "backlog_item_id": "1", "supplier_id": "SUP-999", "quantity": 1, "unit_cost": 1}}),
     ])
     def test_failed_requests_are_not_logged(self, client, request_args):
         method, url, kwargs = request_args

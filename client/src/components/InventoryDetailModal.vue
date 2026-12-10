@@ -101,6 +101,18 @@
                 <div class="info-value">{{ translateWarehouse(inventoryItem.location) }}</div>
               </div>
 
+              <div v-if="inventoryItem.supplier_id" class="info-item supplier-item">
+                <div class="info-label">{{ t('purchaseOrder.supplier') }}</div>
+                <div class="info-value">
+                  {{ t('suppliers.leadTimeDays', { name: inventoryItem.supplier_name, count: inventoryItem.supplier_lead_time_days }) }}
+                  <router-link
+                    class="supplier-link"
+                    :to="{ path: '/suppliers', query: { id: inventoryItem.supplier_id } }"
+                    @click="close"
+                  >{{ t('suppliers.viewSupplier') }}</router-link>
+                </div>
+              </div>
+
               <div class="info-item">
                 <div class="info-label">Status</div>
                 <div class="info-value">
@@ -388,6 +400,17 @@ const getSummaryCardClass = () => {
 .info-value.info-description {
   font-weight: 400;
   color: var(--color-text-muted);
+}
+
+.supplier-item {
+  grid-column: 1 / -1;
+}
+
+.supplier-link {
+  margin-left: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-primary-hover);
 }
 
 .info-value.total-value {

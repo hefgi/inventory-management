@@ -142,3 +142,17 @@ class TestInventoryEndpoints:
         # All items should be Power Supplies
         for item in data:
             assert item["category"].lower() == "power supplies"
+
+    def test_inventory_items_include_supplier(self, client):
+        """Test that filtered inventory still carries each item's supplier."""
+        response = client.get("/api/inventory?warehouse=London&category=Sensors")
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data) > 0
+        for item in data:
+            assert item["supplier_id"]
+            assert item["supplier_name"]
+            assert item["supplier_lead_time_days"] > 0
+
+        detail = client.get(f"/api/inventory/{data[0]['id']}").json()
+        assert detail["supplier_id"] == data[0]["supplier_id"]

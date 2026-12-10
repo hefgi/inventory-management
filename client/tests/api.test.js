@@ -2,8 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import axios from 'axios'
 import { api } from '../src/api'
 
+// api.js registers a request interceptor (X-Actor header) at import time, so the
+// mock needs interceptors.request.use as well as the HTTP verbs.
 vi.mock('axios', () => ({
-  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() }
+  default: {
+    get: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
+    delete: vi.fn(),
+    interceptors: { request: { use: vi.fn() } }
+  }
 }))
 
 // Query string of the last GET, independent of the configured base URL
@@ -52,5 +60,22 @@ describe('api query params', () => {
     expect(q.has('warehouse')).toBe(false)
     expect(q.get('category')).toBe('sensors')
     expect(q.get('horizon_days')).toBe('30')
+  })
+})
+
+describe('supplier api', () => {
+  beforeEach(() => {
+    axios.get.mockReset().mockResolvedValue({ data: [] })
+  })
+
+  it('lists suppliers', async () => {
+    await api.getSuppliers()
+    expect(new URL(axios.get.mock.calls.at(-1)[0], 'http://test').pathname).toMatch(/\/suppliers$/)
+  })
+
+  it('encodes the supplier id in the detail url', async () => {
+    axios.get.mockResolvedValue({ data: { id: 'SUP-002' } })
+    await expect(api.getSupplier('SUP/002')).resolves.toEqual({ id: 'SUP-002' })
+    expect(axios.get.mock.calls.at(-1)[0]).toMatch(/\/suppliers\/SUP%2F002$/)
   })
 })
