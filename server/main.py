@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta
 from uuid import uuid4
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
@@ -127,6 +127,21 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: date
     notes: Optional[str] = None
 
+TaskPriority = Literal["high", "medium", "low"]
+
+class Task(BaseModel):
+    # Field names match what TasksModal.vue reads (camelCase dueDate)
+    id: str
+    title: str
+    priority: TaskPriority
+    dueDate: str
+    status: Literal["pending", "completed"]
+
+class CreateTaskRequest(BaseModel):
+    title: str = Field(min_length=1)
+    priority: TaskPriority = "medium"
+    dueDate: date
+
 class RestockLine(BaseModel):
     item_sku: str
     quantity: int
@@ -158,6 +173,11 @@ class RestockOrder(BaseModel):
 # Restocking orders placed from the Restocking tab. Kept in memory only, like the
 # rest of the demo data, so they reset when the server restarts.
 restock_orders: List[dict] = []
+
+# Tasks created from the Tasks modal, in memory like restock_orders. Ids are UUID
+# strings so they can never collide with the numeric ids of the mock tasks the
+# client keeps on the current user.
+tasks: List[dict] = []
 
 # API endpoints
 @app.get("/")
@@ -248,6 +268,47 @@ def create_purchase_order(request: CreatePurchaseOrderRequest):
     }
     purchase_orders.append(po)
     return po
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Get tasks, newest first (the client prepends new ones the same way)"""
+    return list(reversed(tasks))
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a pending task"""
+    title = request.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Title must not be blank")
+    task = {
+        "id": uuid4().hex,
+        "title": title,
+        "priority": request.priority,
+        "dueDate": request.dueDate.isoformat(),
+        "status": "pending",
+    }
+    tasks.append(task)
+    return task
+
+def find_task(task_id: str) -> dict:
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle a task between pending and completed (the client sends no body)"""
+    task = find_task(task_id)
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    """Delete a task"""
+    task = find_task(task_id)
+    tasks.remove(task)
+    return {"message": "Task deleted", "id": task_id}
 
 @app.get("/api/restock-orders", response_model=List[RestockOrder])
 def get_restock_orders():
