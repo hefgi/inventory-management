@@ -26,3 +26,12 @@ export function convertAmount(amount, currency = 'USD') {
   }
   return amount
 }
+
+// Short axis labels such as $1.5M or ¥225M. Takes a value already in the
+// display currency (use convertAmount first), so axis ticks can stay round
+// in yen instead of being converted dollar ticks.
+export function formatCompactAmount(amount, currency = 'USD') {
+  const symbol = currency === 'JPY' ? '¥' : '$'
+  const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(amount)
+  return `${symbol}${compact}`
+}
