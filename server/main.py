@@ -58,13 +58,20 @@ def apply_filters(items: list, warehouse: Optional[str] = None, category: Option
 
     return filtered
 
-# CORS middleware
+# CORS: only browsers on a local dev origin may call the API. A regex rather than a
+# fixed list because the Vite dev server and per-branch previews run on many ports.
+# Anchored so look-alikes such as http://localhost.evil.example are rejected.
+# No credentials: the client sends no cookies or auth, only the X-Actor header.
+ALLOWED_ORIGIN_REGEX = r"^http://(localhost|127\.0\.0\.1)(:\d{1,5})?$"
+ALLOWED_METHODS = ["GET", "POST", "PATCH", "DELETE"]
+ALLOWED_HEADERS = ["Content-Type", audit.ACTOR_HEADER]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
+    allow_credentials=False,
+    allow_methods=ALLOWED_METHODS,
+    allow_headers=ALLOWED_HEADERS,
 )
 
 @app.middleware("http")
@@ -948,5 +955,8 @@ def get_monthly_trends(
     return result
 
 if __name__ == "__main__":
+    import os
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # Loopback by default: the API has no auth, so it must not be reachable from the
+    # LAN. Set HOST=0.0.0.0 to expose it on purpose (e.g. inside a container).
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=8001)
