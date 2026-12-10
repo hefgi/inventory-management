@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
-from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from mock_data import categories, categories_by_id, inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -41,7 +41,15 @@ def apply_filters(items: list, warehouse: Optional[str] = None, category: Option
         filtered = [item for item in filtered if item.get('warehouse') == warehouse]
 
     if category and category != 'all':
-        filtered = [item for item in filtered if item.get('category', '').lower() == category.lower()]
+        # `category` is a top-level name, so filtering by it keeps matching every
+        # item in its sub-categories too. Inventory items also carry a
+        # `subcategory` name, which lets a sub-category name narrow the list.
+        wanted = category.lower()
+        filtered = [
+            item for item in filtered
+            if item.get('category', '').lower() == wanted
+            or (item.get('subcategory') or '').lower() == wanted
+        ]
 
     if status and status != 'all':
         filtered = [item for item in filtered if item.get('status', '').lower() == status.lower()]
@@ -62,13 +70,47 @@ class InventoryItem(BaseModel):
     id: str
     sku: str
     name: str
+    # Top-level category name, kept for the filter bar and existing views
     category: str
+    # The category the item actually belongs to (top-level or sub-category)
+    category_id: str
+    subcategory: Optional[str] = None
     warehouse: str
     quantity_on_hand: int
     reorder_point: int
     unit_cost: float
     location: str
     last_updated: str
+
+ReorderPolicy = Literal["reorder_point", "min_max", "just_in_time"]
+
+class Category(BaseModel):
+    id: str
+    name: str
+    description: str
+    parent_id: Optional[str] = None
+    target_margin_pct: float
+    reorder_policy: ReorderPolicy
+
+class CategorySummary(Category):
+    # Totals cover the category's own items plus those of its sub-categories
+    item_count: int
+    total_units: int
+    stock_value: float
+    low_stock_count: int
+    subcategory_ids: List[str]
+
+class WarehouseBreakdown(BaseModel):
+    warehouse: str
+    item_count: int
+    total_units: int
+    stock_value: float
+
+class CategoryDetail(CategorySummary):
+    parent: Optional[Category] = None
+    subcategories: List[CategorySummary]
+    warehouses: List[WarehouseBreakdown]
+    items: List[InventoryItem]
 
 class Order(BaseModel):
     id: str
@@ -199,6 +241,65 @@ def get_inventory_item(item_id: str):
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
     return item
+
+def category_tree_ids(category_id: str) -> set:
+    """A category's own id plus the ids of its direct sub-categories (one level deep)."""
+    return {category_id} | {c["id"] for c in categories if c["parent_id"] == category_id}
+
+def summarize_category(category: dict, items: list) -> dict:
+    """Attach item totals to a category, counting items of its sub-categories too."""
+    tree = category_tree_ids(category["id"])
+    own_items = [item for item in items if item["category_id"] in tree]
+    return {
+        **category,
+        "item_count": len(own_items),
+        "total_units": sum(item["quantity_on_hand"] for item in own_items),
+        "stock_value": round(sum(item["quantity_on_hand"] * item["unit_cost"] for item in own_items), 2),
+        "low_stock_count": len([item for item in own_items if item["quantity_on_hand"] <= item["reorder_point"]]),
+        "subcategory_ids": [c["id"] for c in categories if c["parent_id"] == category["id"]],
+    }
+
+@app.get("/api/categories", response_model=List[CategorySummary])
+def get_categories(warehouse: Optional[str] = None):
+    """List every category (parents and sub-categories) with item counts and stock value.
+
+    Each parent's totals already include its sub-categories, so add up only the
+    top-level rows (parent_id null) to get an overall total.
+    """
+    items = apply_filters(inventory_items, warehouse)
+    return [summarize_category(category, items) for category in categories]
+
+@app.get("/api/categories/{category_id}", response_model=CategoryDetail)
+def get_category(category_id: str, warehouse: Optional[str] = None):
+    """Get one category with its sub-categories, a per-warehouse breakdown and its items"""
+    category = categories_by_id.get(category_id)
+    if not category:
+        raise HTTPException(status_code=404, detail=f"Category {category_id} not found")
+
+    items = apply_filters(inventory_items, warehouse)
+    tree = category_tree_ids(category_id)
+    own_items = [item for item in items if item["category_id"] in tree]
+
+    warehouses = {}
+    for item in own_items:
+        data = warehouses.setdefault(item["warehouse"], {
+            "warehouse": item["warehouse"], "item_count": 0, "total_units": 0, "stock_value": 0,
+        })
+        data["item_count"] += 1
+        data["total_units"] += item["quantity_on_hand"]
+        data["stock_value"] += item["quantity_on_hand"] * item["unit_cost"]
+    for data in warehouses.values():
+        data["stock_value"] = round(data["stock_value"], 2)
+
+    return {
+        **summarize_category(category, items),
+        "parent": categories_by_id.get(category["parent_id"]) if category["parent_id"] else None,
+        "subcategories": [
+            summarize_category(c, items) for c in categories if c["parent_id"] == category_id
+        ],
+        "warehouses": sorted(warehouses.values(), key=lambda w: w["stock_value"], reverse=True),
+        "items": own_items,
+    }
 
 @app.get("/api/orders", response_model=List[Order])
 def get_orders(
