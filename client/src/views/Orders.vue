@@ -248,9 +248,9 @@ export default {
 .orders-table {
   table-layout: fixed;
   width: 100%;
+  min-width: 1040px;
 }
 
-/* Column widths */
 .col-order-number {
   width: 130px;
 }
@@ -273,20 +273,29 @@ export default {
 
 .col-value {
   width: 120px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Items details styling */
+/* Items expand toggle */
 .items-details {
   position: relative;
 }
 
 .items-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  color: #3b82f6;
+  color: var(--color-primary-hover);
+  font-size: var(--text-sm);
   font-weight: 500;
   list-style: none;
   user-select: none;
-  display: inline-block;
+  transition: background-color 150ms ease;
 }
 
 .items-summary::-webkit-details-marker {
@@ -294,44 +303,37 @@ export default {
 }
 
 .items-summary::before {
-  content: '▶';
-  display: inline-block;
-  margin-right: 0.375rem;
-  font-size: 0.75rem;
-  transition: transform 0.2s;
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 150ms ease;
 }
 
 .items-details[open] .items-summary::before {
-  transform: rotate(90deg);
+  transform: rotate(45deg);
 }
 
 .items-summary:hover {
-  color: #2563eb;
-  text-decoration: underline;
+  background: var(--color-surface-muted);
 }
 
-/* Dropdown container */
+/* Expanded list renders inline so the scroll container never clips it */
 .items-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
-  z-index: 10;
-  min-width: 300px;
-  max-width: 400px;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
 }
 
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .item-entry:last-child {
@@ -339,13 +341,13 @@ export default {
 }
 
 .item-name {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 500;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .item-meta {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 </style>
