@@ -82,6 +82,7 @@
                 <th>{{ t('restocking.table.recommendedQty') }}</th>
                 <th>{{ t('restocking.table.unitCost') }}</th>
                 <th>{{ t('restocking.table.lineTotal') }}</th>
+                <th>{{ t('restocking.table.supplier') }}</th>
                 <th>{{ t('restocking.table.leadTime') }}</th>
               </tr>
             </thead>
@@ -114,6 +115,7 @@
                 <td><strong>{{ qtyFor(item) }}</strong></td>
                 <td>{{ formatMoney(item.unit_cost) }}</td>
                 <td>{{ formatMoney(qtyFor(item) * item.unit_cost) }}</td>
+                <td>{{ item.supplier_name || '-' }}</td>
                 <td>{{ item.lead_time_days }}</td>
               </tr>
             </tbody>
@@ -370,7 +372,7 @@ export default {
 
 /* Table scrolls horizontally inside its card (.table-container) on narrow screens */
 .table-container table {
-  min-width: 880px;
+  min-width: 980px;
 }
 
 .col-check {
