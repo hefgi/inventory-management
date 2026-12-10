@@ -184,26 +184,40 @@
                 </tr>
               </thead>
               <tbody>
+                <!-- The whole row opens the detail on click; for keyboard and screen readers the
+                     order id is a real button. The row itself is not focusable because it holds
+                     the PO buttons, and a button cannot sit inside another button. -->
                 <tr
                   v-for="item in backlogItems"
                   :key="item.id"
+                  class="clickable-row"
+                  @click="showBacklogDetail(item)"
                 >
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;"><strong>{{ item.order_id }}</strong></td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;"><strong>{{ item.item_sku }}</strong></td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">{{ translateProductName(item.item_name) }}</td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">{{ item.quantity_needed }}</td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">{{ item.quantity_available }}</td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">
+                  <td>
+                    <button
+                      type="button"
+                      class="row-link"
+                      :aria-label="t('common.viewDetailsFor', { name: item.order_id })"
+                      @click.stop="showBacklogDetail(item)"
+                    >
+                      <strong>{{ item.order_id }}</strong>
+                    </button>
+                  </td>
+                  <td><strong>{{ item.item_sku }}</strong></td>
+                  <td>{{ translateProductName(item.item_name) }}</td>
+                  <td>{{ item.quantity_needed }}</td>
+                  <td>{{ item.quantity_available }}</td>
+                  <td>
                     <span class="badge danger">
                       {{ Math.abs(item.quantity_needed - item.quantity_available) }} {{ t('dashboard.inventoryShortages.unitsShort') }}
                     </span>
                   </td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">
+                  <td>
                     <span :style="{ color: item.days_delayed > 7 ? 'var(--danger-text)' : 'var(--warning-text)', fontWeight: 600 }">
                       {{ item.days_delayed }} {{ t('dashboard.inventoryShortages.days') }}
                     </span>
                   </td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">
+                  <td>
                     <span :class="['badge', item.priority]">
                       {{ translatePriority(item.priority) }}
                     </span>
@@ -253,7 +267,12 @@
                   v-for="item in topProducts"
                   :key="item.sku"
                   class="clickable-row"
+                  tabindex="0"
+                  role="button"
+                  :aria-label="t('common.viewDetailsFor', { name: translateProductName(item.name) })"
                   @click="showProductDetail(item)"
+                  @keydown.enter.prevent="showProductDetail(item)"
+                  @keydown.space.prevent="showProductDetail(item)"
                 >
                   <td><strong>{{ translateProductName(item.name) }}</strong></td>
                   <td>{{ item.sku }}</td>
@@ -1035,6 +1054,21 @@ export default {
 
 .clickable-row {
   cursor: pointer;
+}
+
+/* Order id button in the shortages table: looks like the cell text it replaced */
+.row-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.row-link:hover {
+  text-decoration: underline;
 }
 
 .table-container table {
