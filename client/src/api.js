@@ -114,6 +114,21 @@ export const api = {
     return response.data
   },
 
+  // Warehouse is the only filter that applies (categories have no time dimension)
+  async getCategories(filters = {}) {
+    const params = new URLSearchParams()
+    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    const response = await axios.get(`${API_BASE_URL}/categories?${params.toString()}`)
+    return response.data
+  },
+
+  async getCategory(id, filters = {}) {
+    const params = new URLSearchParams()
+    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    const response = await axios.get(`${API_BASE_URL}/categories/${encodeURIComponent(id)}?${params.toString()}`)
+    return response.data
+  },
+
   async getTasks() {
     const response = await axios.get(`${API_BASE_URL}/tasks`)
     return response.data
