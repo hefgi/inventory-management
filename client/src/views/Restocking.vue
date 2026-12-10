@@ -45,7 +45,7 @@
           <h3 class="card-title">{{ t('restocking.candidates') }} ({{ candidates.length }})</h3>
           <button
             type="button"
-            class="place-order-btn"
+            class="btn btn-primary"
             :disabled="!canSubmit"
             @click="placeOrder"
           >
@@ -285,32 +285,36 @@ export default {
 
 <style scoped>
 .budget-card {
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: var(--space-5) var(--space-6);
 }
 
 .budget-label {
   display: block;
-  color: #64748b;
-  font-size: 0.875rem;
-  font-weight: 600;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 0.75rem;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-3);
 }
 
 .budget-slider {
   width: 100%;
-  accent-color: #3b82f6;
+  accent-color: var(--color-primary);
   cursor: pointer;
 }
 
 .budget-scale {
   display: flex;
   justify-content: space-between;
-  color: #64748b;
-  font-size: 0.813rem;
-  margin-top: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-top: var(--space-1);
+}
+
+/* Table scrolls horizontally inside its card (.table-container) on narrow screens */
+.table-container table {
+  min-width: 880px;
 }
 
 .col-check {
@@ -327,51 +331,34 @@ export default {
 }
 
 tr.muted td {
-  color: #94a3b8;
+  color: var(--color-text-subtle);
 }
 
 tr.muted .badge {
   opacity: 0.6;
 }
 
-.place-order-btn {
-  background: #0f172a;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 0.5rem 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.place-order-btn:hover:not(:disabled) {
-  background: #1e293b;
-}
-
-.place-order-btn:disabled {
-  background: #cbd5e1;
-  cursor: not-allowed;
-}
-
+/* Success banner built from the success token (no dedicated tint token exists) */
 .success-message {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
-  padding: 1rem;
-  border-radius: 8px;
-  margin: 1rem;
-  font-size: 0.938rem;
+  background: color-mix(in srgb, var(--color-success) 10%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--color-success) 40%, var(--color-surface));
+  color: color-mix(in srgb, var(--color-success) 55%, black);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  margin: var(--space-4) 0;
+  font-size: var(--text-base);
 }
 
 .success-message a {
-  margin-left: 0.5rem;
-  color: #065f46;
+  margin-left: var(--space-2);
+  color: inherit;
   font-weight: 600;
 }
 
-.card > .error {
-  margin: 1rem;
+@media (max-width: 767px) {
+  /* Let the card header wrap so the Place Order button never overflows */
+  .card-header {
+    flex-wrap: wrap;
+  }
 }
 </style>
