@@ -359,7 +359,7 @@ watch(() => props.isOpen, (open) => {
 }
 
 .info-value.danger {
-  color: var(--color-danger);
+  color: var(--danger-text);
   font-weight: 600;
 }
 
@@ -428,10 +428,10 @@ watch(() => props.isOpen, (open) => {
 .error-message {
   margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--danger-surface);
+  border: 1px solid var(--danger-surface-border);
   border-radius: var(--radius-md);
-  color: #991b1b;
+  color: var(--danger-text);
   font-size: var(--text-base);
 }
 

@@ -535,8 +535,8 @@ export default {
   gap: var(--space-1);
 }
 
-.stat-change.positive { color: var(--color-success); }
-.stat-change.negative { color: var(--color-danger); }
+.stat-change.positive { color: var(--success-text); }
+.stat-change.negative { color: var(--danger-text); }
 
 .change-icon { font-weight: 600; }
 
@@ -572,7 +572,7 @@ export default {
 }
 
 .legend-dot.procurement { background: var(--color-primary); }
-.legend-dot.operational { background: #8b5cf6; }
+.legend-dot.operational { background: var(--color-chart-violet); }
 .legend-dot.labor { background: var(--color-success); }
 .legend-dot.overhead { background: var(--color-warning); }
 .legend-dot.revenue-color { background: var(--color-primary); }
@@ -680,7 +680,7 @@ export default {
 .bar-segment:last-child { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
 
 .bar-segment.procurement { background: var(--color-primary); }
-.bar-segment.operational { background: #8b5cf6; }
+.bar-segment.operational { background: var(--color-chart-violet); }
 .bar-segment.labor { background: var(--color-success); }
 .bar-segment.overhead { background: var(--color-warning); }
 
@@ -757,8 +757,8 @@ export default {
 .percentage { color: var(--color-text-muted); }
 
 .change { font-weight: 600; }
-.change.positive { color: var(--color-success); }
-.change.negative { color: var(--color-danger); }
+.change.positive { color: var(--success-text); }
+.change.negative { color: var(--danger-text); }
 
 /* Transactions: global table styles, plus sticky header and clickable rows */
 .transactions-card {

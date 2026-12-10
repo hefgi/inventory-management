@@ -201,18 +201,18 @@ const formatDate = (dateString) => {
 }
 
 .priority-badge.high {
-  background: rgba(239, 68, 68, 0.12);
-  color: #991b1b;
+  background: var(--accent-tint-danger);
+  color: var(--danger-text);
 }
 
 .priority-badge.medium {
-  background: rgba(245, 158, 11, 0.14);
-  color: #92400e;
+  background: var(--accent-tint-warning);
+  color: var(--warning-text);
 }
 
 .priority-badge.low {
-  background: rgba(59, 130, 246, 0.12);
-  color: #1e40af;
+  background: var(--accent-tint-info);
+  color: var(--info-text);
 }
 
 .stock-summary,
@@ -245,8 +245,8 @@ const formatDate = (dateString) => {
   color: var(--color-text);
 }
 
-.summary-card.danger .summary-value { color: var(--color-danger); }
-.summary-card.warning .summary-value { color: var(--color-warning); }
+.summary-card.danger .summary-value { color: var(--danger-text); }
+.summary-card.warning .summary-value { color: var(--warning-text); }
 
 .info-grid {
   display: grid;

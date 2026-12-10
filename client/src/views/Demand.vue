@@ -181,12 +181,12 @@ export default {
 
       // If change is within ±2%, consider it stable and show blue
       if (changePercent <= 2) {
-        return '#3b82f6' // Blue for stable
+        return 'var(--info-text)' // Blue for stable
       }
 
-      if (change > 0) return '#10b981' // Green for increasing
-      if (change < 0) return '#ef4444' // Red for decreasing
-      return '#3b82f6' // Blue for no change
+      if (change > 0) return 'var(--success-text)' // Green for increasing
+      if (change < 0) return 'var(--danger-text)' // Red for decreasing
+      return 'var(--info-text)' // Blue for no change
     }
 
     const translatePeriod = (period) => {
@@ -237,7 +237,7 @@ export default {
 
 .trend-card {
   --accent: var(--color-info);
-  --accent-tint: #dbeafe;
+  --accent-tint: var(--accent-tint-info);
   position: relative;
   min-width: 0;
   overflow: hidden;
@@ -264,9 +264,9 @@ export default {
   box-shadow: var(--shadow-md);
 }
 
-.increasing-card { --accent: var(--color-success); --accent-tint: #d1fae5; }
-.stable-card { --accent: var(--color-info); --accent-tint: #dbeafe; }
-.decreasing-card { --accent: var(--color-danger); --accent-tint: #fee2e2; }
+.increasing-card { --accent: var(--color-success); --accent-tint: var(--accent-tint-success); }
+.stable-card { --accent: var(--color-info); --accent-tint: var(--accent-tint-info); }
+.decreasing-card { --accent: var(--color-danger); --accent-tint: var(--accent-tint-danger); }
 
 .trend-header {
   display: flex;

@@ -115,6 +115,7 @@
             <span v-if="visibleCount > 0" :class="['bell-badge', { critical: visibleCritical > 0 }]" aria-hidden="true">{{ visibleCount }}</span>
           </button>
           <LanguageSwitcher />
+          <ThemeToggle />
           <ProfileMenu
             @show-profile-details="showProfileDetails = true"
             @show-tasks="showTasks = true"
@@ -158,6 +159,7 @@ import TasksModal from './components/TasksModal.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
 import LowStockAlertsPanel from './components/LowStockAlertsPanel.vue'
 import { useLowStockAlerts } from './composables/useLowStockAlerts'
+import ThemeToggle from './components/ThemeToggle.vue'
 
 export default {
   name: 'App',
@@ -167,7 +169,8 @@ export default {
     ProfileDetailsModal,
     TasksModal,
     LanguageSwitcher,
-    LowStockAlertsPanel
+    LowStockAlertsPanel,
+    ThemeToggle
   },
   setup() {
     const { currentUser } = useAuth()
@@ -320,31 +323,56 @@ export default {
 
 <style>
 :root {
-  /* Neutrals (slate) */
-  --color-bg: #f8fafc;
+  color-scheme: light;
+  /* Neutrals (navy-tinted). Muted text keeps >= 4.5:1 on surface, bg and surface-muted. */
+  --color-bg: #f4f6fa;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
-  --color-text: #0f172a;
-  --color-text-muted: #64748b;
-  --color-text-subtle: #94a3b8;
+  --color-surface-muted: #e9edf4;
+  --color-border: #dce2ec;
+  --color-border-strong: #c1cbdb;
+  --color-text: #0b1f3a;
+  --color-text-muted: #4d5b73;
+  --color-text-subtle: #637089;
 
-  /* Sidebar */
-  --sidebar-bg: #0f172a;
-  --sidebar-text: #cbd5e1;
-  --sidebar-text-muted: #64748b;
-  --sidebar-hover: rgba(255, 255, 255, 0.06);
-  --sidebar-active-bg: rgba(59, 130, 246, 0.16);
+  /* Sidebar: brand navy in both modes */
+  --sidebar-bg: #0b1f3a;
+  --sidebar-text: #c9d4e5;
+  --sidebar-text-muted: #8b9bb5;
+  --sidebar-hover: rgba(255, 255, 255, 0.07);
+  --sidebar-active-bg: rgba(249, 115, 22, 0.18);
   --sidebar-active-text: #ffffff;
 
-  /* Accent + status */
-  --color-primary: #3b82f6;
-  --color-primary-hover: #2563eb;
+  /* Brand. --color-primary is a deep orange so white text on it and the focus ring
+     both pass WCAG AA (5.2:1 on white). --color-accent is the bright brand orange,
+     used only for decorative fills that carry navy text (brand mark, nav marker). */
+  --color-primary: #c2410c;
+  --color-primary-hover: #9a3412;
+  --color-on-primary: #ffffff;
+  --color-accent: #f97316;
+  --color-on-accent: #0b1f3a;
+  --focus-ring: rgba(194, 65, 12, 0.25);
+  --overlay-bg: rgba(11, 31, 58, 0.45);
+
+  /* Status. Warning is yellow (not amber) so it stays distinct from the orange brand. */
   --color-success: #10b981;
   --color-info: #3b82f6;
-  --color-warning: #f59e0b;
+  --color-warning: #eab308;
   --color-danger: #ef4444;
+  --color-chart-violet: #8b5cf6; /* extra categorical series (operational costs) */
+
+  /* Status tints (badges, alerts) and their readable text */
+  --success-bg: #d1fae5;  --success-text: #065f46;
+  --warning-bg: #fef08a;  --warning-text: #854d0e;
+  --danger-bg: #fecaca;   --danger-text: #991b1b;
+  --info-bg: #dbeafe;     --info-text: #1e40af;
+  --indigo-bg: #e0e7ff;   --indigo-text: #3730a3;
+  --danger-surface: #fef2f2; /* alert box background */
+  --danger-surface-border: #fecaca;
+  --accent-tint-success: #d1fae5;
+  --accent-tint-info: #dbeafe;
+  --accent-tint-warning: #fef9c3;
+  --accent-tint-danger: #fee2e2;
+  --accent-tint-primary: #ffedd5;
 
   /* Spacing scale (4px base) */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
@@ -352,8 +380,8 @@ export default {
 
   /* Radius, shadow, type */
   --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.06);
+  --shadow-md: 0 4px 12px rgba(11, 31, 58, 0.1);
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-xs: 12px; --text-sm: 13px; --text-base: 14px;
   --text-lg: 16px; --text-xl: 20px; --text-2xl: 24px;
@@ -363,6 +391,47 @@ export default {
   --sidebar-width-collapsed: 72px;
   --topbar-height: 60px;
   --content-max-width: 1440px;
+}
+
+/* Dark theme: overrides the tokens above; toggled via <html data-theme="dark"> (useTheme). */
+[data-theme="dark"] {
+  color-scheme: dark; /* native inputs, scrollbars follow */
+
+  /* Deep navy surfaces */
+  --color-bg: #0a1628;
+  --color-surface: #112240;
+  --color-surface-muted: #18294a;
+  --color-border: #223a63;
+  --color-border-strong: #2f4b7a;
+  --color-text: #e6edf7;
+  --color-text-muted: #9fb0cc;
+  --color-text-subtle: #7d8fae;
+
+  /* Darker than the page bg so the sidebar still separates from content */
+  --sidebar-bg: #07101f;
+
+  /* Lighter orange on dark: navy text on it is 8:1, and it reads as link text (7:1). */
+  --color-primary: #fb923c;
+  --color-primary-hover: #fdba74;
+  --color-on-primary: #0a1628;
+  --focus-ring: rgba(251, 146, 60, 0.3);
+  --overlay-bg: rgba(3, 8, 18, 0.6);
+
+  --success-bg: rgba(16, 185, 129, 0.15);  --success-text: #6ee7b7;
+  --warning-bg: rgba(234, 179, 8, 0.16);   --warning-text: #fde047;
+  --danger-bg: rgba(239, 68, 68, 0.15);    --danger-text: #fca5a5;
+  --info-bg: rgba(59, 130, 246, 0.15);     --info-text: #93c5fd;
+  --indigo-bg: rgba(99, 102, 241, 0.18);   --indigo-text: #a5b4fc;
+  --danger-surface: rgba(239, 68, 68, 0.1);
+  --danger-surface-border: rgba(239, 68, 68, 0.35);
+  --accent-tint-success: rgba(16, 185, 129, 0.15);
+  --accent-tint-info: rgba(59, 130, 246, 0.15);
+  --accent-tint-warning: rgba(234, 179, 8, 0.15);
+  --accent-tint-danger: rgba(239, 68, 68, 0.15);
+  --accent-tint-primary: rgba(251, 146, 60, 0.15);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -421,8 +490,8 @@ body {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -504,7 +573,7 @@ body {
   bottom: 8px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--color-primary);
+  background: var(--color-accent);
 }
 
 .nav-icon {
@@ -609,8 +678,8 @@ body {
   min-width: 20px;
   padding: 0 var(--space-2);
   border-radius: 999px;
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-text);
   font-size: var(--text-xs);
   font-weight: 600;
   line-height: 20px;
@@ -619,8 +688,8 @@ body {
 }
 
 .nav-badge.critical {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .bell-button {
@@ -652,7 +721,7 @@ body {
   padding: 0 4px;
   border-radius: 999px;
   background: var(--color-warning);
-  color: #ffffff;
+  color: var(--color-on-accent); /* navy on yellow; white would fail contrast */
   font-size: 10px;
   font-weight: 600;
   line-height: 16px;
@@ -723,7 +792,7 @@ body {
     position: fixed;
     inset: 0;
     z-index: 1050;
-    background: rgba(15, 23, 42, 0.4);
+    background: var(--overlay-bg);
   }
 
   .collapse-toggle {
@@ -802,19 +871,19 @@ body {
 }
 
 .stat-card.warning .stat-value {
-  color: #ea580c;
+  color: var(--warning-text);
 }
 
 .stat-card.success .stat-value {
-  color: #059669;
+  color: var(--success-text);
 }
 
 .stat-card.danger .stat-value {
-  color: #dc2626;
+  color: var(--danger-text);
 }
 
 .stat-card.info .stat-value {
-  color: var(--color-primary-hover);
+  color: var(--info-text);
 }
 
 /* ---------- Cards ---------- */
@@ -900,53 +969,53 @@ tbody tr:hover {
 }
 
 .badge.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .badge.warning {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
 .badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .badge.info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--info-bg);
+  color: var(--info-text);
 }
 
 .badge.increasing {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .badge.decreasing {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .badge.stable {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--indigo-bg);
+  color: var(--indigo-text);
 }
 
 .badge.high {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .badge.medium {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
 .badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--info-bg);
+  color: var(--info-text);
 }
 
 /* ---------- States ---------- */
@@ -958,9 +1027,9 @@ tbody tr:hover {
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--danger-surface);
+  border: 1px solid var(--danger-surface-border);
+  color: var(--danger-text);
   padding: var(--space-4);
   border-radius: var(--radius-md);
   margin: var(--space-4) 0;
@@ -998,7 +1067,7 @@ tbody tr:hover {
 
 .btn-primary {
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -1062,7 +1131,7 @@ input[type='date']:focus,
 textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 /* ---------- Modal base ---------- */
@@ -1074,7 +1143,7 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--overlay-bg);
 }
 
 .modal-container {

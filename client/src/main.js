@@ -9,6 +9,8 @@ import Demand from './views/Demand.vue'
 import Spending from './views/Spending.vue'
 import Restocking from './views/Restocking.vue'
 import Reports from './views/Reports.vue'
+// Imported for its side effect: applies the saved/preferred theme before mount
+import './composables/useTheme'
 
 const router = createRouter({
   history: createWebHistory(),

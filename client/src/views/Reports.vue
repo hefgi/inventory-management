@@ -341,12 +341,12 @@ export default {
 }
 
 .positive-change {
-  color: var(--color-success);
+  color: var(--success-text);
   font-weight: 600;
 }
 
 .negative-change {
-  color: var(--color-danger);
+  color: var(--danger-text);
   font-weight: 600;
 }
 </style>

@@ -185,7 +185,7 @@ const close = () => {
 
 .summary-card.total {
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
 }
 
 .summary-label {
@@ -234,9 +234,9 @@ const close = () => {
 }
 
 .cost-item.procurement .cost-icon { background: var(--color-primary); }
-.cost-item.operational .cost-icon { background: #8b5cf6; }
+.cost-item.operational .cost-icon { background: var(--color-chart-violet); }
 .cost-item.labor .cost-icon { background: var(--color-success); }
-.cost-item.overhead .cost-icon { background: var(--color-warning); }
+.cost-item.overhead .cost-icon { background: var(--color-warning); color: var(--color-on-accent); }
 
 .cost-info {
   flex: 1;
