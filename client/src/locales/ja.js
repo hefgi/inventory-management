@@ -3,6 +3,7 @@ export default {
   nav: {
     overview: '概要',
     inventory: '在庫',
+    categories: 'カテゴリ',
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
@@ -485,5 +486,81 @@ export default {
       totalOrders: '総注文数',
       bestQuarter: '最高業績の四半期'
     }
+  },
+
+  // カテゴリページ
+  categoriesPage: {
+    title: 'カテゴリ',
+    description: '在庫金額、目標マージン、発注方式を含む製品カテゴリ',
+    loading: 'カテゴリを読み込み中...',
+    loadError: 'カテゴリの読み込みに失敗しました: {message}',
+    noData: '選択した条件に一致するカテゴリはありません',
+    stats: {
+      categories: 'カテゴリ数',
+      stockValue: '在庫総額',
+      totalUnits: '総数量',
+      lowStock: '在庫僅少品目'
+    },
+    table: {
+      title: 'カテゴリ概要',
+      category: 'カテゴリ',
+      items: '品目数',
+      units: '数量',
+      stockValue: '在庫金額',
+      share: '金額構成比',
+      targetMargin: '目標マージン',
+      reorderPolicy: '発注方式',
+      lowStock: '在庫僅少'
+    },
+    detail: {
+      selectPrompt: 'カテゴリを選択すると内訳が表示されます',
+      loading: 'カテゴリ詳細を読み込み中...',
+      loadError: 'カテゴリ詳細の読み込みに失敗しました: {message}',
+      close: '閉じる',
+      parentCategory: '親カテゴリ',
+      description: '説明',
+      reorderPolicy: '発注方式',
+      targetMargin: '目標マージン',
+      byWarehouse: '倉庫別在庫金額',
+      subcategories: 'サブカテゴリ',
+      items: '品目',
+      noItems: '選択した倉庫にはこのカテゴリの品目がありません',
+      sku: 'SKU',
+      name: '品名',
+      subcategory: 'サブカテゴリ',
+      warehouse: '倉庫',
+      quantity: '数量',
+      value: '金額',
+      status: '状態',
+      lowStock: '在庫僅少',
+      ok: '正常',
+      itemCount: '{count}品目'
+    },
+    modal: {
+      category: 'カテゴリ',
+      description: 'カテゴリの説明',
+      targetMargin: '目標マージン',
+      reorderPolicy: '発注方式'
+    },
+    policies: {
+      reorder_point: '発注点方式',
+      min_max: '最小・最大方式',
+      just_in_time: 'ジャストインタイム'
+    }
+  },
+
+  // カテゴリ名と説明（カテゴリIDをキーとする）
+  categoryData: {
+    'cat-circuit-boards': { name: '回路基板', description: '単層から多層までの実装済みプリント回路基板。' },
+    'cat-sensors': { name: 'センサー', description: 'センシングモジュールと、センサーキットに同梱される小型機構部品。' },
+    'cat-sensors-environmental': { name: '環境センサー', description: '温度、湿度、気圧、光を検知するセンシングモジュール。' },
+    'cat-sensors-motion': { name: 'モーションセンサー', description: '近接、距離、加速度、回転を検知するセンシングモジュール。' },
+    'cat-actuators': { name: 'アクチュエーター', description: '制御信号を動きに変換するモーター。' },
+    'cat-actuators-servo': { name: 'サーボモーター', description: '精密な角度位置決めを行うクローズドループ式サーボモーター。' },
+    'cat-actuators-stepper': { name: 'ステッピングモーター', description: 'オープンループで位置決めを行うNEMAフレームのステッピングモーター。' },
+    'cat-controllers': { name: 'コントローラー', description: 'ハードウェアを制御・駆動するプロセッサーおよびドライバーIC。' },
+    'cat-controllers-processors': { name: 'プロセッサー', description: 'マイクロコントローラーとデジタルシグナルプロセッサー。' },
+    'cat-controllers-drivers': { name: 'ドライバーIC', description: 'モーター、PWM、LED用のドライバー集積回路。' },
+    'cat-power-supplies': { name: '電源', description: 'AC-DCおよびDC-DC電源ユニットとモジュール。' }
   }
 }

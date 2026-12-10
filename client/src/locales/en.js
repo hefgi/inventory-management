@@ -3,6 +3,7 @@ export default {
   nav: {
     overview: 'Overview',
     inventory: 'Inventory',
+    categories: 'Categories',
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
@@ -431,5 +432,81 @@ export default {
       totalOrders: 'Total Orders',
       bestQuarter: 'Best Performing Quarter'
     }
+  },
+
+  // Categories page
+  categoriesPage: {
+    title: 'Categories',
+    description: 'Product categories with stock value, margin targets and reorder policy',
+    loading: 'Loading categories...',
+    loadError: 'Failed to load categories: {message}',
+    noData: 'No categories match the selected filters',
+    stats: {
+      categories: 'Categories',
+      stockValue: 'Total Stock Value',
+      totalUnits: 'Total Units',
+      lowStock: 'Low-Stock Items'
+    },
+    table: {
+      title: 'Category Overview',
+      category: 'Category',
+      items: 'Items',
+      units: 'Units',
+      stockValue: 'Stock Value',
+      share: 'Share of Value',
+      targetMargin: 'Target Margin',
+      reorderPolicy: 'Reorder Policy',
+      lowStock: 'Low Stock'
+    },
+    detail: {
+      selectPrompt: 'Select a category to see its breakdown',
+      loading: 'Loading category details...',
+      loadError: 'Failed to load category details: {message}',
+      close: 'Close',
+      parentCategory: 'Parent category',
+      description: 'Description',
+      reorderPolicy: 'Reorder policy',
+      targetMargin: 'Target margin',
+      byWarehouse: 'Stock Value by Warehouse',
+      subcategories: 'Sub-categories',
+      items: 'Items',
+      noItems: 'No items in this category for the selected warehouse',
+      sku: 'SKU',
+      name: 'Name',
+      subcategory: 'Sub-category',
+      warehouse: 'Warehouse',
+      quantity: 'Quantity',
+      value: 'Value',
+      status: 'Status',
+      lowStock: 'Low stock',
+      ok: 'OK',
+      itemCount: '{count} items'
+    },
+    modal: {
+      category: 'Category',
+      description: 'Category Description',
+      targetMargin: 'Target Margin',
+      reorderPolicy: 'Reorder Policy'
+    },
+    policies: {
+      reorder_point: 'Reorder point',
+      min_max: 'Min/Max',
+      just_in_time: 'Just in time'
+    }
+  },
+
+  // Category names and descriptions keyed by category id
+  categoryData: {
+    'cat-circuit-boards': { name: 'Circuit Boards', description: 'Assembled printed circuit boards, from single layer to multi layer.' },
+    'cat-sensors': { name: 'Sensors', description: 'Sensing modules plus the small mechanical parts shipped with sensor kits.' },
+    'cat-sensors-environmental': { name: 'Environmental Sensors', description: 'Temperature, humidity, pressure and light sensing modules.' },
+    'cat-sensors-motion': { name: 'Motion Sensors', description: 'Proximity, distance, acceleration and rotation sensing modules.' },
+    'cat-actuators': { name: 'Actuators', description: 'Motors that turn control signals into movement.' },
+    'cat-actuators-servo': { name: 'Servo Motors', description: 'Closed loop servo motors for precise angular positioning.' },
+    'cat-actuators-stepper': { name: 'Stepper Motors', description: 'NEMA frame stepper motors for open loop positioning.' },
+    'cat-controllers': { name: 'Controllers', description: 'Processors and driver ICs that run and drive the hardware.' },
+    'cat-controllers-processors': { name: 'Processors', description: 'Microcontrollers and digital signal processors.' },
+    'cat-controllers-drivers': { name: 'Driver ICs', description: 'Motor, PWM and LED driver integrated circuits.' },
+    'cat-power-supplies': { name: 'Power Supplies', description: 'AC-DC and DC-DC power supply units and modules.' }
   }
 }
