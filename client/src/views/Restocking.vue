@@ -40,6 +40,16 @@
         </div>
       </div>
 
+      <!-- Focus banner for deep links from the low-stock alerts panel (?sku=) -->
+      <div
+        v-if="focusSku"
+        :class="['focus-banner', { 'is-missing': !focusCandidate }]"
+        role="status"
+      >
+        <span class="focus-text">{{ focusMessage }}</span>
+        <a href="#" class="focus-clear" @click.prevent="clearFocus">{{ t('restocking.focusClear') }}</a>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('restocking.candidates') }} ({{ candidates.length }})</h3>
@@ -79,7 +89,9 @@
               <tr
                 v-for="item in candidates"
                 :key="item.item_sku"
-                :class="{ muted: qtyFor(item) === 0 }"
+                :class="{ muted: qtyFor(item) === 0, focused: item.item_sku === focusSku }"
+                :aria-current="item.item_sku === focusSku ? 'true' : null"
+                :data-sku="item.item_sku"
               >
                 <td class="col-check">
                   <!-- A row only counts as included when it gets units. Rows the
@@ -113,9 +125,11 @@
 </template>
 
 <script>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'
 import { useI18n } from '../composables/useI18n'
+import { useLowStockAlerts } from '../composables/useLowStockAlerts'
 import { formatCurrencyWithDecimals } from '../utils/currency'
 
 // Lower rank = bought first
@@ -124,7 +138,10 @@ const TREND_RANK = { increasing: 0, stable: 1, decreasing: 2 }
 export default {
   name: 'Restocking',
   setup() {
-    const { t, currentCurrency, translateProductName } = useI18n()
+    const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
+    const route = useRoute()
+    const router = useRouter()
+    const { alerts } = useLowStockAlerts()
 
     const loading = ref(true)
     const error = ref(null)
@@ -255,6 +272,41 @@ export default {
       }
     }
 
+    // --- Focus from alert deep link (?sku=&warehouse=) ---
+    const focusSku = computed(() => {
+      const sku = route.query.sku
+      return typeof sku === 'string' && sku ? sku : null
+    })
+    const focusCandidate = computed(() => candidates.value.find(c => c.item_sku === focusSku.value) || null)
+    const focusAlert = computed(() => {
+      const warehouse = route.query.warehouse
+      return alerts.value.find(a => a.sku === focusSku.value && (!warehouse || a.warehouse === warehouse)) || null
+    })
+    const focusMessage = computed(() => {
+      if (focusCandidate.value) return t('restocking.focusFound', { sku: focusSku.value })
+      // Not a forecast candidate: explain why, using on-hand data from the alerts
+      const a = focusAlert.value
+      if (!a) return t('restocking.focusNotCandidateNoData', { sku: focusSku.value })
+      return t('restocking.focusNotCandidate', {
+        sku: a.sku,
+        warehouse: translateWarehouse(a.warehouse),
+        onHand: a.quantity_on_hand,
+        reorderPoint: a.reorder_point
+      })
+    })
+    const clearFocus = () => {
+      const { sku, warehouse, ...rest } = route.query
+      router.replace({ path: route.path, query: rest })
+    }
+    // Scroll the highlighted row into view once rows are rendered (after load,
+    // and whenever the query changes while staying on the page)
+    watch([focusSku, loading, () => candidates.value.length], async () => {
+      if (loading.value || !focusCandidate.value) return
+      await nextTick()
+      const row = document.querySelector(`tr[data-sku="${CSS.escape(focusSku.value)}"]`)
+      if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    })
+
     onMounted(loadForecasts)
 
     return {
@@ -277,7 +329,11 @@ export default {
       isOutOfBudget,
       toggleItem,
       placeOrder,
-      translateProductName
+      translateProductName,
+      focusSku,
+      focusCandidate,
+      focusMessage,
+      clearFocus
     }
   }
 }
@@ -353,6 +409,41 @@ tr.muted .badge {
   margin-left: var(--space-2);
   color: inherit;
   font-weight: 600;
+}
+
+/* Focus banner: info tint built from the primary token */
+.focus-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-surface));
+  color: var(--color-text);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-6);
+  font-size: var(--text-base);
+}
+
+.focus-banner.is-missing {
+  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-warning) 40%, var(--color-surface));
+}
+
+.focus-clear {
+  flex-shrink: 0;
+  color: var(--color-primary-hover);
+  font-weight: 600;
+}
+
+tbody tr.focused,
+tbody tr.focused:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+}
+
+tbody tr.focused td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
 @media (max-width: 767px) {

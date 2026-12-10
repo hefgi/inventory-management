@@ -121,6 +121,10 @@ export default {
     viewOrders: 'View in Orders',
     loadError: 'Failed to load demand forecasts',
     submitError: 'Failed to place the order',
+    focusFound: 'Showing alert for SKU {sku}',
+    focusClear: 'Clear',
+    focusNotCandidate: 'SKU {sku} ({warehouse}) is below its reorder point ({onHand} / {reorderPoint}) but has no demand forecast, so it can\'t be added to a restocking order here.',
+    focusNotCandidateNoData: 'SKU {sku} has no demand forecast, so it can\'t be added to a restocking order here.',
     table: {
       include: 'Include',
       sku: 'SKU',
@@ -132,6 +136,34 @@ export default {
       lineTotal: 'Line Total',
       leadTime: 'Lead Time (days)'
     }
+  },
+
+  // Low-stock alerts
+  alerts: {
+    title: 'Low-stock alerts',
+    openLabel: 'Open low-stock alerts ({count})',
+    navBadgeLabel: '{count} low-stock alerts',
+    summary: '{count} items need attention',
+    summaryOne: '1 item needs attention',
+    summaryCritical: '{count} critical',
+    loadError: 'Failed to load low-stock alerts',
+    retry: 'Try again',
+    empty: 'No low-stock alerts',
+    emptyHint: 'Every item is above its reorder point.',
+    allDismissed: 'All alerts are dismissed',
+    severity: {
+      critical: 'Critical',
+      warning: 'Warning'
+    },
+    onHand: 'On hand / reorder point',
+    reason: {
+      below_reorder_point: 'Below reorder point',
+      projected_stockout: 'Runs out in ~{days} days',
+      projected_stockout_unknown: 'Projected stockout'
+    },
+    restock: 'Restock',
+    dismiss: 'Dismiss alert for {sku}',
+    showDismissed: 'Show {count} dismissed'
   },
 
   // Orders

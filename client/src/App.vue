@@ -53,6 +53,12 @@
             </template>
           </svg>
           <span class="nav-label">{{ t(item.labelKey) }}</span>
+          <!-- Pill when expanded; dot on the icon when collapsed (see CSS) -->
+          <span
+            v-if="item.to === '/restocking' && visibleCount > 0"
+            :class="['nav-badge', { critical: visibleCritical > 0 }]"
+            :aria-label="t('alerts.navBadgeLabel', { count: visibleCount })"
+          >{{ visibleCount }}</span>
         </router-link>
       </nav>
       <div class="sidebar-footer">
@@ -91,6 +97,19 @@
           <h1 class="topbar-title">{{ pageTitle }}</h1>
         </div>
         <div class="topbar-right">
+          <button
+            type="button"
+            class="bell-button"
+            :aria-label="t('alerts.openLabel', { count: visibleCount })"
+            aria-haspopup="dialog"
+            @click="showAlerts = true"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            <span v-if="visibleCount > 0" :class="['bell-badge', { critical: visibleCritical > 0 }]" aria-hidden="true">{{ visibleCount }}</span>
+          </button>
           <LanguageSwitcher />
           <ProfileMenu
             @show-profile-details="showProfileDetails = true"
@@ -104,6 +123,8 @@
       </main>
     </div>
   </div>
+
+  <LowStockAlertsPanel :is-open="showAlerts" @close="showAlerts = false" />
 
   <ProfileDetailsModal
     :is-open="showProfileDetails"
@@ -131,6 +152,8 @@ import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
 import TasksModal from './components/TasksModal.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
+import LowStockAlertsPanel from './components/LowStockAlertsPanel.vue'
+import { useLowStockAlerts } from './composables/useLowStockAlerts'
 
 export default {
   name: 'App',
@@ -139,11 +162,14 @@ export default {
     ProfileMenu,
     ProfileDetailsModal,
     TasksModal,
-    LanguageSwitcher
+    LanguageSwitcher,
+    LowStockAlertsPanel
   },
   setup() {
     const { currentUser } = useAuth()
     const { t } = useI18n()
+    const { visibleCount, visibleCritical, load: loadAlerts } = useLowStockAlerts()
+    const showAlerts = ref(false)
     const route = useRoute()
 
     const navItems = [
@@ -257,6 +283,7 @@ export default {
 
     onMounted(() => {
       loadTasks()
+      loadAlerts()
       window.addEventListener('keydown', onKeydown)
     })
     onUnmounted(() => {
@@ -273,6 +300,9 @@ export default {
       closeMobile,
       showProfileDetails,
       showTasks,
+      showAlerts,
+      visibleCount,
+      visibleCritical,
       tasks,
       addTask,
       deleteTask,
@@ -568,7 +598,84 @@ body {
   padding: var(--space-8);
 }
 
+/* ---------- Low-stock alert badges ---------- */
+.nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: #fed7aa;
+  color: #92400e;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-badge.critical {
+  background: #fecaca;
+  color: #991b1b;
+}
+
+.bell-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.bell-button:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.bell-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-warning);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bell-badge.critical {
+  background: var(--color-danger);
+}
+
 @media (min-width: 768px) {
+  /* Collapsed sidebar: the pill becomes a dot on the icon corner */
+  .sidebar-collapsed .nav-badge {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    min-width: 0;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    background: var(--color-warning);
+    font-size: 0;
+    line-height: 0;
+  }
+  .sidebar-collapsed .nav-badge.critical {
+    background: var(--color-danger);
+  }
   .sidebar-collapsed .sidebar-brand {
     justify-content: center;
     padding-left: 0;
