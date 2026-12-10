@@ -86,3 +86,9 @@ class TestPurchaseOrderEndpoints:
         response = client.post("/api/purchase-orders", json=po_payload(**overrides))
         assert response.status_code == 422
         assert purchase_orders == []
+
+    def test_blank_supplier_name_rejected(self, client):
+        """A whitespace-only supplier must not create a PO with an empty name."""
+        response = client.post("/api/purchase-orders", json=po_payload(supplier_name="   "))
+        assert response.status_code == 400
+        assert purchase_orders == []
