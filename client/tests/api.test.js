@@ -44,4 +44,13 @@ describe('api query params', () => {
     axios.get.mockResolvedValue({ data: [{ id: '1' }] })
     await expect(api.getOrders()).resolves.toEqual([{ id: '1' }])
   })
+
+  it('sends horizon_days for low-stock alerts but drops all filters', async () => {
+    axios.get.mockResolvedValue({ data: { alerts: [] } })
+    await api.getLowStockAlerts({ warehouse: 'all', category: 'sensors', horizon_days: 30 })
+    const q = lastQuery()
+    expect(q.has('warehouse')).toBe(false)
+    expect(q.get('category')).toBe('sensors')
+    expect(q.get('horizon_days')).toBe('30')
+  })
 })
