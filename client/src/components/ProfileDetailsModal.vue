@@ -1,71 +1,66 @@
 <template>
-  <Teleport to="body">
-    <Transition name="modal">
-      <div v-if="isOpen" class="modal-overlay" @click="close">
-        <div class="modal-container" @click.stop>
-          <div class="modal-header">
-            <h3 class="modal-title">{{ t('profileDetails.title') }}</h3>
-            <button class="close-button" @click="close">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </button>
+  <BaseModal :open="isOpen" max-width="600px" @close="close" v-slot="{ titleId }">
+    <div class="modal-header">
+      <h3 :id="titleId" class="modal-title">{{ t('profileDetails.title') }}</h3>
+      <button class="close-button" @click="close">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="profile-section">
+        <div class="avatar-section">
+          <div class="avatar-xl">
+            {{ getInitials(currentUser.name) }}
+          </div>
+          <h4 class="profile-name">{{ currentUser.name }}</h4>
+          <p class="profile-job-title">{{ currentUser.jobTitle }}</p>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">{{ t('profileDetails.email') }}</div>
+            <div class="info-value">{{ currentUser.email }}</div>
           </div>
 
-          <div class="modal-body">
-            <div class="profile-section">
-              <div class="avatar-section">
-                <div class="avatar-xl">
-                  {{ getInitials(currentUser.name) }}
-                </div>
-                <h4 class="profile-name">{{ currentUser.name }}</h4>
-                <p class="profile-job-title">{{ currentUser.jobTitle }}</p>
-              </div>
-
-              <div class="info-grid">
-                <div class="info-item">
-                  <div class="info-label">{{ t('profileDetails.email') }}</div>
-                  <div class="info-value">{{ currentUser.email }}</div>
-                </div>
-
-                <div class="info-item">
-                  <div class="info-label">{{ t('profileDetails.department') }}</div>
-                  <div class="info-value">{{ currentUser.department }}</div>
-                </div>
-
-                <div class="info-item">
-                  <div class="info-label">{{ t('profileDetails.location') }}</div>
-                  <div class="info-value">{{ currentUser.location }}</div>
-                </div>
-
-                <div class="info-item">
-                  <div class="info-label">{{ t('profileDetails.phone') }}</div>
-                  <div class="info-value">{{ currentUser.phone }}</div>
-                </div>
-
-                <div class="info-item">
-                  <div class="info-label">{{ t('profileDetails.joinDate') }}</div>
-                  <div class="info-value">{{ formatDate(currentUser.joinDate) }}</div>
-                </div>
-
-                <div class="info-item">
-                  <div class="info-label">{{ t('profileDetails.employeeId') }}</div>
-                  <div class="info-value">CC-{{ currentUser.id.toString().padStart(5, '0') }}</div>
-                </div>
-              </div>
-            </div>
+          <div class="info-item">
+            <div class="info-label">{{ t('profileDetails.department') }}</div>
+            <div class="info-value">{{ currentUser.department }}</div>
           </div>
 
-          <div class="modal-footer">
-            <button class="btn btn-secondary" @click="close">{{ t('profileDetails.close') }}</button>
+          <div class="info-item">
+            <div class="info-label">{{ t('profileDetails.location') }}</div>
+            <div class="info-value">{{ currentUser.location }}</div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-label">{{ t('profileDetails.phone') }}</div>
+            <div class="info-value">{{ currentUser.phone }}</div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-label">{{ t('profileDetails.joinDate') }}</div>
+            <div class="info-value">{{ formatDate(currentUser.joinDate) }}</div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-label">{{ t('profileDetails.employeeId') }}</div>
+            <div class="info-value">CC-{{ currentUser.id.toString().padStart(5, '0') }}</div>
           </div>
         </div>
       </div>
-    </Transition>
-  </Teleport>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" @click="close">{{ t('profileDetails.close') }}</button>
+    </div>
+  </BaseModal>
 </template>
 
 <script setup>
+import BaseModal from './BaseModal.vue'
 import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 
@@ -97,18 +92,6 @@ const formatDate = (dateString) => {
 </script>
 
 <style scoped>
-.modal-overlay {
-  z-index: 2000;
-}
-
-.modal-container {
-  max-width: 600px;
-  width: calc(100vw - 32px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
 .modal-title {
   font-size: var(--text-lg);
   font-weight: 600;
@@ -190,27 +173,6 @@ const formatDate = (dateString) => {
   font-weight: 600;
   color: var(--color-text);
   overflow-wrap: anywhere;
-}
-
-/* Modal transition animations */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active .modal-container,
-.modal-leave-active .modal-container {
-  transition: transform 0.2s ease;
-}
-
-.modal-enter-from .modal-container,
-.modal-leave-to .modal-container {
-  transform: scale(0.95);
 }
 
 @media (max-width: 767px) {
