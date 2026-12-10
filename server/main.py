@@ -3,10 +3,10 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Any, List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 import audit
 from audit import audited
-from mock_data import categories, categories_by_id, inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from mock_data import categories, categories_by_id, inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders, suppliers
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -92,6 +92,36 @@ class InventoryItem(BaseModel):
     unit_cost: float
     location: str
     last_updated: str
+    supplier_id: Optional[str] = None
+    # Filled in from the supplier record when the item is served
+    supplier_name: Optional[str] = None
+    supplier_lead_time_days: Optional[int] = None
+
+SupplierStatus = Literal["active", "under_review"]
+Reliability = Literal["high", "medium", "low"]
+
+class Supplier(BaseModel):
+    id: str
+    name: str
+    contact_name: str
+    email: str
+    phone: str
+    country: str
+    city: str
+    lead_time_days: int
+    deliveries_last_12m: int
+    on_time_deliveries: int
+    status: SupplierStatus
+    # Derived from the delivery counts, see supplier_summary()
+    on_time_rate: float
+    reliability: Reliability
+    item_count: int
+    categories: List[str]
+
+class SupplierDetail(Supplier):
+    items: List[InventoryItem]
+    stock_value: float
+    low_stock_count: int
 
 ReorderPolicy = Literal["reorder_point", "min_max", "just_in_time"]
 
@@ -145,7 +175,10 @@ class DemandForecast(BaseModel):
     trend: str
     period: str
     unit_cost: float
+    # Lead time is the supplier's, so it stays in step with the Suppliers page
     lead_time_days: int
+    supplier_id: Optional[str] = None
+    supplier_name: Optional[str] = None
 
 class BacklogItem(BaseModel):
     id: str
@@ -160,10 +193,15 @@ class BacklogItem(BaseModel):
     # The dashboard decides between "Create PO" and "View PO" from this id, so it
     # must survive a page reload rather than only being set client-side.
     purchase_order_id: Optional[str] = None
+    # Supplier of the backlog SKU, used to prefill the purchase order form
+    supplier_id: Optional[str] = None
+    supplier_name: Optional[str] = None
+    supplier_lead_time_days: Optional[int] = None
 
 class PurchaseOrder(BaseModel):
     id: str
     backlog_item_id: str
+    supplier_id: Optional[str] = None
     supplier_name: str
     quantity: int
     unit_cost: float
@@ -174,11 +212,25 @@ class PurchaseOrder(BaseModel):
 
 class CreatePurchaseOrderRequest(BaseModel):
     backlog_item_id: str
-    supplier_name: str = Field(min_length=1)
+    # Give a known supplier_id, or a free-text supplier_name for a one-off vendor
+    supplier_id: Optional[str] = None
+    supplier_name: Optional[str] = Field(default=None, min_length=1)
     quantity: int = Field(gt=0)
     unit_cost: float = Field(ge=0, allow_inf_nan=False)
-    expected_delivery_date: date
+    # Defaults to today plus the supplier's lead time when a supplier_id is given
+    expected_delivery_date: Optional[date] = None
     notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def require_supplier_and_date(self):
+        # Without a known supplier there is nothing to name the PO after or to
+        # derive a delivery date from, so both fields become required (422).
+        if not self.supplier_id:
+            if self.supplier_name is None:
+                raise ValueError("supplier_id or supplier_name is required")
+            if self.expected_delivery_date is None:
+                raise ValueError("expected_delivery_date is required without a supplier_id")
+        return self
 
 TaskPriority = Literal["high", "medium", "low"]
 
@@ -207,6 +259,8 @@ class CreateRestockOrderRequest(BaseModel):
 class RestockOrderLine(BaseModel):
     item_sku: str
     item_name: str
+    supplier_id: Optional[str] = None
+    supplier_name: Optional[str] = None
     quantity: int
     unit_cost: float
     line_total: float
@@ -257,6 +311,54 @@ restock_orders: List[dict] = []
 # client keeps on the current user.
 tasks: List[dict] = []
 
+def find_supplier(supplier_id: Optional[str]) -> Optional[dict]:
+    return next((s for s in suppliers if s["id"] == supplier_id), None)
+
+def supplier_id_for_sku(sku: str) -> Optional[str]:
+    """Supplier of a SKU. Inventory and demand forecasts each record it; backlog
+    items carry no supplier of their own and are resolved through their SKU."""
+    for item in inventory_items:
+        if item["sku"] == sku:
+            return item.get("supplier_id")
+    for forecast in demand_forecasts:
+        if forecast["item_sku"] == sku:
+            return forecast.get("supplier_id")
+    return None
+
+def forecast_lead_time(forecast: dict) -> int:
+    """Lead time of a forecast SKU: its supplier's, or a stored value when the
+    SKU has no supplier on file"""
+    supplier = find_supplier(forecast.get("supplier_id"))
+    return supplier["lead_time_days"] if supplier else forecast.get("lead_time_days", 0)
+
+def reliability_tier(on_time_rate: float) -> str:
+    # Thresholds on the 12-month on-time delivery rate (percent)
+    if on_time_rate >= 95:
+        return "high"
+    if on_time_rate >= 85:
+        return "medium"
+    return "low"
+
+def with_supplier(item: dict) -> dict:
+    """Copy of an inventory item with its supplier's name and lead time added"""
+    result = dict(item)
+    supplier = find_supplier(item.get("supplier_id"))
+    result["supplier_name"] = supplier["name"] if supplier else None
+    result["supplier_lead_time_days"] = supplier["lead_time_days"] if supplier else None
+    return result
+
+def supplier_summary(supplier: dict) -> dict:
+    deliveries = supplier["deliveries_last_12m"]
+    on_time_rate = round(supplier["on_time_deliveries"] / deliveries * 100, 1) if deliveries else 0.0
+    items = [i for i in inventory_items if i.get("supplier_id") == supplier["id"]]
+    return {
+        **supplier,
+        "on_time_rate": on_time_rate,
+        "reliability": reliability_tier(on_time_rate),
+        "item_count": len(items),
+        "categories": sorted({i["category"] for i in items}),
+    }
+
 # API endpoints
 @app.get("/")
 def root():
@@ -268,7 +370,7 @@ def get_inventory(
     category: Optional[str] = None
 ):
     """Get all inventory items with optional filtering"""
-    return apply_filters(inventory_items, warehouse, category)
+    return [with_supplier(item) for item in apply_filters(inventory_items, warehouse, category)]
 
 @app.get("/api/inventory/{item_id}", response_model=InventoryItem)
 def get_inventory_item(item_id: str):
@@ -276,7 +378,7 @@ def get_inventory_item(item_id: str):
     item = next((item for item in inventory_items if item["id"] == item_id), None)
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
-    return item
+    return with_supplier(item)
 
 def category_tree_ids(category_id: str) -> set:
     """A category's own id plus the ids of its direct sub-categories (one level deep)."""
@@ -359,8 +461,16 @@ def get_order(order_id: str):
 
 @app.get("/api/demand", response_model=List[DemandForecast])
 def get_demand_forecasts():
-    """Get demand forecasts"""
-    return demand_forecasts
+    """Get demand forecasts, with lead time taken from each item's supplier"""
+    result = []
+    for forecast in demand_forecasts:
+        supplier = find_supplier(forecast.get("supplier_id"))
+        result.append({
+            **forecast,
+            "supplier_name": supplier["name"] if supplier else None,
+            "lead_time_days": forecast_lead_time(forecast),
+        })
+    return result
 
 @app.get("/api/backlog", response_model=List[BacklogItem])
 def get_backlog():
@@ -373,6 +483,10 @@ def get_backlog():
         po = next((po for po in purchase_orders if po["backlog_item_id"] == item["id"]), None)
         item_dict["has_purchase_order"] = po is not None
         item_dict["purchase_order_id"] = po["id"] if po else None
+        supplier = find_supplier(supplier_id_for_sku(item["item_sku"]))
+        item_dict["supplier_id"] = supplier["id"] if supplier else None
+        item_dict["supplier_name"] = supplier["name"] if supplier else None
+        item_dict["supplier_lead_time_days"] = supplier["lead_time_days"] if supplier else None
         result.append(item_dict)
     return result
 
@@ -393,19 +507,33 @@ def create_purchase_order(request: CreatePurchaseOrderRequest):
         raise HTTPException(status_code=404, detail="Backlog item not found")
     if any(po["backlog_item_id"] == request.backlog_item_id for po in purchase_orders):
         raise HTTPException(status_code=409, detail="A purchase order already exists for this backlog item")
-    # min_length=1 lets "   " through; reject it here, the same way tasks do,
-    # so a PO is never stored with an empty supplier after stripping.
-    supplier_name = request.supplier_name.strip()
-    if not supplier_name:
-        raise HTTPException(status_code=400, detail="Supplier name must not be blank")
+    supplier = None
+    if request.supplier_id:
+        supplier = find_supplier(request.supplier_id)
+        if not supplier:
+            raise HTTPException(status_code=400, detail=f"Unknown supplier: {request.supplier_id}")
+        supplier_name = supplier["name"]
+    else:
+        # min_length=1 lets "   " through; reject it here, the same way tasks do,
+        # so a PO is never stored with an empty supplier after stripping.
+        supplier_name = request.supplier_name.strip()
+        if not supplier_name:
+            raise HTTPException(status_code=400, detail="Supplier name must not be blank")
+
+    # The request validator guarantees a date whenever there is no supplier, so
+    # a missing one means "use the supplier's usual lead time".
+    expected_delivery = request.expected_delivery_date or (
+        date.today() + timedelta(days=supplier["lead_time_days"])
+    )
 
     po = {
         "id": f"PO-{uuid4().hex[:8].upper()}",
         "backlog_item_id": request.backlog_item_id,
+        "supplier_id": supplier["id"] if supplier else None,
         "supplier_name": supplier_name,
         "quantity": request.quantity,
         "unit_cost": request.unit_cost,
-        "expected_delivery_date": request.expected_delivery_date.isoformat(),
+        "expected_delivery_date": expected_delivery.isoformat(),
         "status": "Pending",
         "created_date": datetime.now().replace(microsecond=0).isoformat(),
         "notes": request.notes,
@@ -491,13 +619,17 @@ def create_restock_order(request: CreateRestockOrderRequest):
             raise HTTPException(status_code=400, detail=f"Unknown SKU: {line.item_sku}")
         if line.quantity <= 0:
             raise HTTPException(status_code=400, detail=f"Quantity must be positive for {line.item_sku}")
+        # Each line ships from the item's supplier, so it takes that supplier's lead time
+        supplier = find_supplier(forecast.get("supplier_id"))
         lines.append({
             "item_sku": line.item_sku,
             "item_name": forecast["item_name"],
+            "supplier_id": supplier["id"] if supplier else None,
+            "supplier_name": supplier["name"] if supplier else None,
             "quantity": line.quantity,
             "unit_cost": forecast["unit_cost"],
             "line_total": round(line.quantity * forecast["unit_cost"], 2),
-            "lead_time_days": forecast["lead_time_days"],
+            "lead_time_days": forecast_lead_time(forecast),
         })
 
     total_value = round(sum(l["line_total"] for l in lines), 2)
@@ -567,7 +699,7 @@ def build_low_stock_alerts(items: list, forecasts: list, horizon_days: int) -> L
         days_until_stockout = None
         lead_time_days = None
         if forecast:
-            lead_time_days = forecast["lead_time_days"]
+            lead_time_days = forecast_lead_time(forecast)
             daily_demand = forecast["forecasted_demand"] / FORECAST_PERIOD_DAYS
             if daily_demand > 0:
                 days_until_stockout = round(on_hand / daily_demand, 1)
@@ -653,6 +785,28 @@ def get_audit_log(
         "page_size": page_size,
         "entity_types": sorted(audit.known_entity_types),
         "actions": sorted(audit.known_actions),
+    }
+
+@app.get("/api/suppliers", response_model=List[Supplier])
+def get_suppliers(status: Optional[str] = None):
+    """Get suppliers with their on-time rate, reliability and item count"""
+    result = [supplier_summary(s) for s in suppliers]
+    if status and status != 'all':
+        result = [s for s in result if s["status"] == status.lower()]
+    return result
+
+@app.get("/api/suppliers/{supplier_id}", response_model=SupplierDetail)
+def get_supplier(supplier_id: str):
+    """Get one supplier with the inventory items it supplies"""
+    supplier = find_supplier(supplier_id)
+    if not supplier:
+        raise HTTPException(status_code=404, detail=f"Supplier {supplier_id} not found")
+    items = [with_supplier(i) for i in inventory_items if i.get("supplier_id") == supplier_id]
+    return {
+        **supplier_summary(supplier),
+        "items": items,
+        "stock_value": round(sum(i["quantity_on_hand"] * i["unit_cost"] for i in items), 2),
+        "low_stock_count": sum(1 for i in items if i["quantity_on_hand"] <= i["reorder_point"]),
     }
 
 @app.get("/api/dashboard/summary")

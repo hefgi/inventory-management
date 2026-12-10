@@ -1,0 +1,80 @@
+[
+  {
+    "id": "SUP-001",
+    "name": "Shenzhen Circuitworks",
+    "contact_name": "Lin Wei",
+    "email": "orders@circuitworks.example.com",
+    "phone": "+86 755 0100 2001",
+    "country": "China",
+    "city": "Shenzhen",
+    "lead_time_days": 18,
+    "deliveries_last_12m": 64,
+    "on_time_deliveries": 60,
+    "status": "active"
+  },
+  {
+    "id": "SUP-002",
+    "name": "Nordic Sensor Systems",
+    "contact_name": "Astrid Lindqvist",
+    "email": "sales@nordicsensor.example.com",
+    "phone": "+46 8 555 0142",
+    "country": "Sweden",
+    "city": "Gothenburg",
+    "lead_time_days": 12,
+    "deliveries_last_12m": 88,
+    "on_time_deliveries": 86,
+    "status": "active"
+  },
+  {
+    "id": "SUP-003",
+    "name": "Kansai Motion Components",
+    "contact_name": "Kenji Tanaka",
+    "email": "export@kansaimotion.example.com",
+    "phone": "+81 6 5550 0173",
+    "country": "Japan",
+    "city": "Osaka",
+    "lead_time_days": 21,
+    "deliveries_last_12m": 52,
+    "on_time_deliveries": 47,
+    "status": "active"
+  },
+  {
+    "id": "SUP-004",
+    "name": "Midwest Controls",
+    "contact_name": "Dana Kowalski",
+    "email": "orders@midwestcontrols.example.com",
+    "phone": "+1 312 555 0199",
+    "country": "United States",
+    "city": "Chicago",
+    "lead_time_days": 9,
+    "deliveries_last_12m": 71,
+    "on_time_deliveries": 65,
+    "status": "active"
+  },
+  {
+    "id": "SUP-005",
+    "name": "Voltara Power",
+    "contact_name": "Lukas Becker",
+    "email": "vertrieb@voltara.example.com",
+    "phone": "+49 711 555 0110",
+    "country": "Germany",
+    "city": "Stuttgart",
+    "lead_time_days": 14,
+    "deliveries_last_12m": 45,
+    "on_time_deliveries": 37,
+    "status": "active"
+  },
+  {
+    "id": "SUP-006",
+    "name": "Apex Industrial Supply",
+    "contact_name": "Maria Gonzalez",
+    "email": "ventas@apexindustrial.example.com",
+    "phone": "+52 81 5550 0134",
+    "country": "Mexico",
+    "city": "Monterrey",
+    "lead_time_days": 7,
+    "deliveries_last_12m": 58,
+    "on_time_deliveries": 43,
+    "status": "under_review"
+  }
+]
