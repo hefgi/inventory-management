@@ -1,91 +1,86 @@
 <template>
-  <Teleport to="body">
-    <Transition name="modal">
-      <div v-if="isOpen && product" class="modal-overlay" @click="close">
-        <div class="modal-container" @click.stop>
-          <div class="modal-header">
-            <h3 class="modal-title">Product Details</h3>
-            <button class="close-button" @click="close">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </button>
-          </div>
+  <BaseModal :open="isOpen && !!product" max-width="700px" @close="close" v-slot="{ titleId }">
+    <div class="modal-header">
+      <h3 :id="titleId" class="modal-title">Product Details</h3>
+      <button class="close-button" @click="close">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
 
-          <div class="modal-body">
-            <div class="product-header">
-              <div class="product-icon">
-                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                  <rect x="8" y="12" width="32" height="28" rx="2" stroke="currentColor" stroke-width="2.5"/>
-                  <path d="M16 8V16M32 8V16M8 20H40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <div class="product-title-section">
-                <h4 class="product-name">{{ product.name }}</h4>
-                <div class="product-sku">SKU: {{ product.sku }}</div>
-              </div>
-              <span class="stock-badge" :class="getStockBadgeClass(product.stockLevel)">
-                {{ product.stockLevel }}
-              </span>
-            </div>
+    <div class="modal-body">
+      <div class="product-header">
+        <div class="product-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect x="8" y="12" width="32" height="28" rx="2" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M16 8V16M32 8V16M8 20H40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="product-title-section">
+          <h4 class="product-name">{{ product.name }}</h4>
+          <div class="product-sku">SKU: {{ product.sku }}</div>
+        </div>
+        <span class="stock-badge" :class="getStockBadgeClass(product.stockLevel)">
+          {{ product.stockLevel }}
+        </span>
+      </div>
 
-            <div class="info-grid">
-              <div class="info-item">
-                <div class="info-label">Category</div>
-                <div class="info-value">{{ product.category }}</div>
-              </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Category</div>
+          <div class="info-value">{{ product.category }}</div>
+        </div>
 
-              <div class="info-item">
-                <div class="info-label">Warehouse</div>
-                <div class="info-value">{{ product.warehouse }}</div>
-              </div>
+        <div class="info-item">
+          <div class="info-label">Warehouse</div>
+          <div class="info-value">{{ product.warehouse }}</div>
+        </div>
 
-              <div class="info-item">
-                <div class="info-label">Units Ordered</div>
-                <div class="info-value">{{ product.unitsOrdered }}</div>
-              </div>
+        <div class="info-item">
+          <div class="info-label">Units Ordered</div>
+          <div class="info-value">{{ product.unitsOrdered }}</div>
+        </div>
 
-              <div class="info-item">
-                <div class="info-label">Total Revenue</div>
-                <div class="info-value">{{ currencySymbol }}{{ product.revenue.toLocaleString() }}</div>
-              </div>
+        <div class="info-item">
+          <div class="info-label">Total Revenue</div>
+          <div class="info-value">{{ currencySymbol }}{{ product.revenue.toLocaleString() }}</div>
+        </div>
 
-              <div class="info-item">
-                <div class="info-label">Current Stock</div>
-                <div class="info-value">{{ product.quantityOnHand }} units</div>
-              </div>
+        <div class="info-item">
+          <div class="info-label">Current Stock</div>
+          <div class="info-value">{{ product.quantityOnHand }} units</div>
+        </div>
 
-              <div class="info-item">
-                <div class="info-label">Reorder Point</div>
-                <div class="info-value">{{ product.reorderPoint }} units</div>
-              </div>
+        <div class="info-item">
+          <div class="info-label">Reorder Point</div>
+          <div class="info-value">{{ product.reorderPoint }} units</div>
+        </div>
 
-              <div class="info-item">
-                <div class="info-label">First Order Date</div>
-                <div class="info-value">{{ formatDate(product.firstOrderDate) }}</div>
-              </div>
+        <div class="info-item">
+          <div class="info-label">First Order Date</div>
+          <div class="info-value">{{ formatDate(product.firstOrderDate) }}</div>
+        </div>
 
-              <div class="info-item">
-                <div class="info-label">Stock Status</div>
-                <div class="info-value">
-                  <span :class="['badge', getStockBadgeClass(product.stockLevel)]">
-                    {{ product.stockLevel }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button class="btn btn-secondary" @click="close">Close</button>
+        <div class="info-item">
+          <div class="info-label">Stock Status</div>
+          <div class="info-value">
+            <span :class="['badge', getStockBadgeClass(product.stockLevel)]">
+              {{ product.stockLevel }}
+            </span>
           </div>
         </div>
       </div>
-    </Transition>
-  </Teleport>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" @click="close">Close</button>
+    </div>
+  </BaseModal>
 </template>
 
 <script setup>
+import BaseModal from './BaseModal.vue'
 import { computed } from 'vue'
 import { useI18n } from '../composables/useI18n'
 
@@ -131,18 +126,6 @@ const getStockBadgeClass = (stockLevel) => {
 </script>
 
 <style scoped>
-.modal-overlay {
-  z-index: 2000;
-}
-
-.modal-container {
-  max-width: 700px;
-  width: calc(100vw - 32px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
 .modal-title {
   font-size: var(--text-lg);
   font-weight: 600;
@@ -250,27 +233,6 @@ const getStockBadgeClass = (stockLevel) => {
   font-weight: 600;
   color: var(--color-text);
   overflow-wrap: anywhere;
-}
-
-/* Modal transition animations */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active .modal-container,
-.modal-leave-active .modal-container {
-  transition: transform 0.2s ease;
-}
-
-.modal-enter-from .modal-container,
-.modal-leave-to .modal-container {
-  transform: scale(0.95);
 }
 
 @media (max-width: 767px) {
