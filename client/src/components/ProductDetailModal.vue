@@ -170,7 +170,7 @@ const getStockBadgeClass = (stockLevel) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--color-on-primary);
   flex-shrink: 0;
   background: var(--color-primary);
 }
@@ -208,17 +208,17 @@ const getStockBadgeClass = (stockLevel) => {
 }
 
 .stock-badge.success {
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--accent-tint-success);
   color: var(--success-text);
 }
 
 .stock-badge.warning {
-  background: rgba(245, 158, 11, 0.14);
+  background: var(--accent-tint-warning);
   color: var(--warning-text);
 }
 
 .stock-badge.danger {
-  background: rgba(239, 68, 68, 0.12);
+  background: var(--accent-tint-danger);
   color: var(--danger-text);
 }
 

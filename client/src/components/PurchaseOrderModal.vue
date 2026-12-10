@@ -359,7 +359,7 @@ watch(() => props.isOpen, (open) => {
 }
 
 .info-value.danger {
-  color: var(--color-danger);
+  color: var(--danger-text);
   font-weight: 600;
 }
 

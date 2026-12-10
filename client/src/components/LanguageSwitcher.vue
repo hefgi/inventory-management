@@ -170,7 +170,7 @@ const selectLanguage = (locale) => {
 }
 
 .dropdown-item.active {
-  background: rgba(59, 130, 246, 0.08);
+  background: var(--accent-tint-primary);
   color: var(--color-primary-hover);
 }
 

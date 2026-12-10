@@ -140,7 +140,7 @@ const formatDate = (dateString) => {
   height: 80px;
   border-radius: 50%;
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;

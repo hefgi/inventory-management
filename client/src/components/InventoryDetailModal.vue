@@ -61,7 +61,7 @@
               <div class="info-item">
                 <div class="info-label">Units Remaining</div>
                 <div class="info-value">
-                  <span :style="{ color: inventoryItem.quantity_on_hand <= inventoryItem.reorder_point ? '#ef4444' : '#10b981' }">
+                  <span :style="{ color: inventoryItem.quantity_on_hand <= inventoryItem.reorder_point ? 'var(--danger-text)' : 'var(--success-text)' }">
                     {{ inventoryItem.quantity_on_hand - inventoryItem.reorder_point }} units
                   </span>
                 </div>
@@ -214,7 +214,7 @@ const getSummaryCardClass = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--color-on-primary);
   flex-shrink: 0;
   background: var(--color-primary);
 }
@@ -224,7 +224,7 @@ const getSummaryCardClass = () => {
 }
 
 .item-icon.success-icon { background: var(--color-success); }
-.item-icon.warning-icon { background: var(--color-warning); }
+.item-icon.warning-icon { background: var(--color-warning); color: var(--color-on-accent); }
 .item-icon.danger-icon { background: var(--color-danger); }
 
 .item-title-section {
@@ -256,17 +256,17 @@ const getSummaryCardClass = () => {
 }
 
 .stock-badge.success {
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--accent-tint-success);
   color: var(--success-text);
 }
 
 .stock-badge.warning {
-  background: rgba(245, 158, 11, 0.14);
+  background: var(--accent-tint-warning);
   color: var(--warning-text);
 }
 
 .stock-badge.danger {
-  background: rgba(239, 68, 68, 0.12);
+  background: var(--accent-tint-danger);
   color: var(--danger-text);
 }
 
@@ -301,9 +301,9 @@ const getSummaryCardClass = () => {
 }
 
 .summary-card.primary .summary-value { color: var(--color-primary-hover); }
-.summary-card.success-card .summary-value { color: var(--color-success); }
-.summary-card.warning-card .summary-value { color: var(--color-warning); }
-.summary-card.danger-card .summary-value { color: var(--color-danger); }
+.summary-card.success-card .summary-value { color: var(--success-text); }
+.summary-card.warning-card .summary-value { color: var(--warning-text); }
+.summary-card.danger-card .summary-value { color: var(--danger-text); }
 
 .summary-subtitle {
   font-size: var(--text-xs);

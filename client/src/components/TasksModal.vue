@@ -429,8 +429,8 @@ label {
 }
 
 .task-delete-btn:hover {
-  background: rgba(239, 68, 68, 0.12);
-  color: var(--color-danger);
+  background: var(--accent-tint-danger);
+  color: var(--danger-text);
 }
 
 .task-footer {
@@ -455,24 +455,24 @@ label {
 
 .priority-badge.high,
 .status-badge.overdue {
-  background: rgba(239, 68, 68, 0.12);
+  background: var(--accent-tint-danger);
   color: var(--danger-text);
 }
 
 .priority-badge.medium,
 .status-badge.urgent {
-  background: rgba(245, 158, 11, 0.14);
+  background: var(--accent-tint-warning);
   color: var(--warning-text);
 }
 
 .priority-badge.low,
 .status-badge.upcoming {
-  background: rgba(59, 130, 246, 0.12);
+  background: var(--accent-tint-info);
   color: var(--info-text);
 }
 
 .status-badge.completed {
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--accent-tint-success);
   color: var(--success-text);
 }
 
