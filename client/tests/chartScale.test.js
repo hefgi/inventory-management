@@ -22,9 +22,10 @@ describe('niceScale', () => {
     }
   })
 
-  it('falls back to a 0..1 axis for empty data', () => {
-    expect(niceScale(0).max).toBe(1)
-    expect(niceScale(NaN).ticks).toHaveLength(5)
+  it('returns no ticks for empty data instead of fractional labels', () => {
+    expect(niceScale(0)).toEqual({ max: 1, ticks: [] })
+    expect(niceScale(NaN).ticks).toEqual([])
+    expect(niceScale(-5).ticks).toEqual([])
   })
 })
 
