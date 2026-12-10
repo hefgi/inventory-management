@@ -119,6 +119,10 @@ export default {
     viewOrders: '注文を表示',
     loadError: '需要予測の読み込みに失敗しました',
     submitError: '注文の発注に失敗しました',
+    focusFound: 'SKU {sku} のアラートを表示中',
+    focusClear: 'クリア',
+    focusNotCandidate: 'SKU {sku}({warehouse})は発注点を下回っています({onHand} / {reorderPoint})が、需要予測がないため、ここでは補充発注に追加できません。',
+    focusNotCandidateNoData: 'SKU {sku} は需要予測がないため、ここでは補充発注に追加できません。',
     table: {
       include: '対象',
       sku: 'SKU',
@@ -130,6 +134,34 @@ export default {
       lineTotal: '明細合計',
       leadTime: 'リードタイム(日)'
     }
+  },
+
+  // 在庫不足アラート
+  alerts: {
+    title: '在庫不足アラート',
+    openLabel: '在庫不足アラートを開く({count}件)',
+    navBadgeLabel: '在庫不足アラート {count}件',
+    summary: '{count}件の品目に対応が必要です',
+    summaryOne: '1件の品目に対応が必要です',
+    summaryCritical: '緊急 {count}件',
+    loadError: '在庫不足アラートの読み込みに失敗しました',
+    retry: '再試行',
+    empty: '在庫不足アラートはありません',
+    emptyHint: 'すべての品目が発注点を上回っています。',
+    allDismissed: 'すべてのアラートを非表示にしました',
+    severity: {
+      critical: '緊急',
+      warning: '警告'
+    },
+    onHand: '在庫数 / 発注点',
+    reason: {
+      below_reorder_point: '発注点を下回っています',
+      projected_stockout: '約{days}日で在庫切れ',
+      projected_stockout_unknown: '在庫切れの見込み'
+    },
+    restock: '補充する',
+    dismiss: '{sku}のアラートを非表示',
+    showDismissed: '非表示の{count}件を表示'
   },
 
   // Orders
