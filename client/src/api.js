@@ -112,5 +112,14 @@ export const api = {
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
     return response.data
+  },
+
+  async getWarehouseStock(warehouse, category = 'all') {
+    const params = new URLSearchParams({ warehouse: warehouse })
+    if (category !== 'all') {
+      params.append('category', category)
+    }
+    const response = await axios.get(`${API_BASE_URL}/inventory?${params.toString()}`)
+    return response.data
   }
 }
