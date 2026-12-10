@@ -244,7 +244,10 @@ export default {
       description: 'Description',
       vendor: 'Vendor',
       date: 'Date',
-      amount: 'Amount'
+      amount: 'Amount',
+      category: 'Category',
+      type: 'Type',
+      detailTitle: 'Transaction details'
     }
   },
 
