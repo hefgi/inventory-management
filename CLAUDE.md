@@ -36,7 +36,7 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 ```bash
 # Backend
 cd server
-uv run python main.py
+uv run python main.py   # binds 127.0.0.1; HOST=0.0.0.0 to expose on the LAN
 
 # Frontend
 cd client

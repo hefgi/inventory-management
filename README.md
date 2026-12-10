@@ -39,6 +39,8 @@ uv venv && uv sync
 uv run python main.py
 ```
 
+The API listens on `127.0.0.1` only, since it has no authentication. Set `HOST=0.0.0.0` to expose it on your network on purpose. CORS accepts browser requests only from `http://localhost:<port>` and `http://127.0.0.1:<port>`.
+
 Frontend:
 ```bash
 cd client

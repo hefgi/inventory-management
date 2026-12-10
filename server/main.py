@@ -955,5 +955,8 @@ def get_monthly_trends(
     return result
 
 if __name__ == "__main__":
+    import os
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # Loopback by default: the API has no auth, so it must not be reachable from the
+    # LAN. Set HOST=0.0.0.0 to expose it on purpose (e.g. inside a container).
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=8001)
