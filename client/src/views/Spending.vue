@@ -691,15 +691,14 @@ export default {
   color: var(--color-text-muted);
 }
 
-/* Two-column section */
+/* Two-column section. auto-fit on the real content width instead of a
+   viewport breakpoint: with the sidebar expanded, a 1024-1440px window left
+   each column under 450px and squeezed the transactions table. Columns now
+   only sit side by side when each gets at least 560px (the table's width). */
 .two-column-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
   gap: var(--space-6);
-}
-
-@media (max-width: 1023px) {
-  .two-column-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .category-list {
