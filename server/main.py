@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta
 from uuid import uuid4
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
@@ -368,6 +368,109 @@ def create_restock_order(request: CreateRestockOrderRequest):
     }
     restock_orders.append(order)
     return order
+
+class LowStockAlert(BaseModel):
+    sku: str
+    name: str
+    category: str
+    warehouse: str
+    quantity_on_hand: int
+    reorder_point: int
+    # Units needed to get back up to the reorder point (0 for forecast-only alerts)
+    shortfall: int
+    # "below_reorder_point" or "projected_stockout"; an item can carry both
+    reasons: List[str]
+    severity: Literal["critical", "warning"]
+    days_until_stockout: Optional[float] = None
+    lead_time_days: Optional[int] = None
+    # True when the SKU has a demand forecast, i.e. it appears on the Restocking tab
+    restockable: bool
+
+class LowStockAlertsResponse(BaseModel):
+    total: int
+    critical: int
+    horizon_days: int
+    alerts: List[LowStockAlert]
+
+# Forecasts cover "Next 30 days"; used to turn forecasted demand into a daily rate
+FORECAST_PERIOD_DAYS = 30
+
+def build_low_stock_alerts(items: list, forecasts: list, horizon_days: int) -> List[dict]:
+    """Compute low-stock alerts from inventory and demand forecasts.
+
+    An item is flagged when it is at or below its reorder point, or when its
+    forecast daily demand would use up the stock on hand within horizon_days.
+    It is critical when it is out of stock or would run out before a restock
+    ordered today could arrive (its supplier lead time); otherwise a warning.
+    """
+    forecasts_by_sku = {f["item_sku"]: f for f in forecasts}
+    alerts = []
+    for item in items:
+        on_hand = item["quantity_on_hand"]
+        reorder_point = item["reorder_point"]
+        forecast = forecasts_by_sku.get(item["sku"])
+
+        days_until_stockout = None
+        lead_time_days = None
+        if forecast:
+            lead_time_days = forecast["lead_time_days"]
+            daily_demand = forecast["forecasted_demand"] / FORECAST_PERIOD_DAYS
+            if daily_demand > 0:
+                days_until_stockout = round(on_hand / daily_demand, 1)
+
+        reasons = []
+        if on_hand <= reorder_point:
+            reasons.append("below_reorder_point")
+        if days_until_stockout is not None and days_until_stockout <= horizon_days:
+            reasons.append("projected_stockout")
+        if not reasons:
+            continue
+
+        runs_out_before_restock = (
+            days_until_stockout is not None and days_until_stockout <= lead_time_days
+        )
+        severity = "critical" if on_hand == 0 or runs_out_before_restock else "warning"
+
+        alerts.append({
+            "sku": item["sku"],
+            "name": item["name"],
+            "category": item["category"],
+            "warehouse": item["warehouse"],
+            "quantity_on_hand": on_hand,
+            "reorder_point": reorder_point,
+            "shortfall": max(reorder_point - on_hand, 0),
+            "reasons": reasons,
+            "severity": severity,
+            "days_until_stockout": days_until_stockout,
+            "lead_time_days": lead_time_days,
+            "restockable": forecast is not None,
+        })
+
+    # Most urgent first: critical before warning, then the lowest stock relative
+    # to its reorder point, then SKU for a stable order.
+    alerts.sort(key=lambda a: (
+        a["severity"] != "critical",
+        a["quantity_on_hand"] / a["reorder_point"] if a["reorder_point"] else 0,
+        a["sku"],
+    ))
+    return alerts
+
+@app.get("/api/alerts/low-stock", response_model=LowStockAlertsResponse)
+def get_low_stock_alerts(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    horizon_days: int = Query(30, ge=1, le=365),
+):
+    """Get low-stock alerts (reorder point breaches and projected stockouts)"""
+    alerts = build_low_stock_alerts(
+        apply_filters(inventory_items, warehouse, category), demand_forecasts, horizon_days
+    )
+    return {
+        "total": len(alerts),
+        "critical": sum(1 for a in alerts if a["severity"] == "critical"),
+        "horizon_days": horizon_days,
+        "alerts": alerts,
+    }
 
 @app.get("/api/dashboard/summary")
 def get_dashboard_summary(
